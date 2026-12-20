@@ -192,3 +192,28 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 /* Action controls use viewport coordinates so every HUD item can be freely repositioned. */
 #battle .action-cluster{display:contents}
 #battle .action-cluster .action-control{position:fixed}
+
+
+/* Coin economy shop — isolated from the locked home screen. */
+.shop-entry,.shop-wallet{align-self:center;white-space:nowrap}
+.shop-entry{border:1px solid #3c7188;background:linear-gradient(110deg,#12344a,#102338);color:#aaf8f1;border-radius:9px;padding:11px 14px;font:800 9px var(--display);letter-spacing:1px}
+.shop-wallet{padding:10px 13px;border:1px solid #b78d4b66;border-radius:10px;background:#201b25;color:#ffd477;font:800 12px var(--display)}
+.shop-intro,.daily-card,.shop-card{background:linear-gradient(135deg,#12243a,#0b1728);border:1px solid #294764;border-radius:13px;box-shadow:0 8px 22px #0003}
+.shop-intro{padding:16px 18px;margin:14px 0;color:#eaf5ff}
+.shop-intro b,.daily-card small{font:800 10px var(--display);letter-spacing:1.3px;color:var(--cyan)}
+.shop-intro p,.daily-card p{margin:7px 0 0;color:#9eb4cc;font-size:14px}
+.daily-card{padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.daily-card strong{display:block;margin-top:5px;color:#f2f7ff;font:800 12px var(--display)}
+.shop-target{margin:14px 0}
+.shop-target label{display:flex;align-items:center;gap:12px;color:#9fb8d2;font:800 9px var(--display)}
+.shop-target select{max-width:260px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.shop-card{padding:16px;display:flex;align-items:center;gap:13px;min-width:0}
+.shop-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle,#24506b,#101e32);border:1px solid #6adbd766;color:#9ef8f0;font-size:24px;box-shadow:0 0 20px #43e8e01c}
+.shop-copy{min-width:0;flex:1}
+.shop-copy strong{font:800 10px var(--display);color:#f0f6ff}
+.shop-copy p{font-size:13px;color:#a5bad0;margin:5px 0}
+.shop-copy small{font:700 8px var(--display);letter-spacing:1px;color:#6f91ae}
+.shop-buy{white-space:nowrap;padding:10px 12px;border-radius:8px;background:linear-gradient(110deg,#f5b85e,#ff8b54);border:1px solid #ffd18a;color:#172033;font:900 9px var(--display)}
+.shop-buy:disabled{background:#1c3045;border-color:#39516a;color:#8ca2b9;opacity:1}
+@media(max-width:650px){.shop-entry{font-size:8px;padding:9px}.daily-card{align-items:flex-start}.shop-card{padding:12px;gap:9px}.shop-icon{width:40px;height:40px;flex-basis:40px}.shop-copy p{font-size:12px}}
