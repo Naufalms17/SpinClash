@@ -24,10 +24,11 @@ function renderTopSelect(){$('#topSelect').innerHTML=TOPS.map(t=>'<button class=
 function renderCollection(){$('#collectionGrid').innerHTML=TOPS.map(t=>'<article class="collection-card"><span class="sprite sprite-'+t.id+' " style="--c:#'+t.color.toString(16).padStart(6,'0')+'"></span><div><strong>'+t.name+'</strong><small>'+t.type+' · '+t.special+'<br>ATK '+t.atk+' / DEF '+t.def+' / STA '+t.sta+'<br>Mastery '+(save.mastery[t.id]||0)+'</small></div></article>').join('')}
 
 const SHOP_ITEMS=[
-{id:'attack',name:'ATTACK CORE',icon:'✦',desc:'+8 Attack power',cost:90,stat:'ATK'},
-{id:'defense',name:'GUARD CORE',icon:'◈',desc:'+8 Defense power',cost:90,stat:'DEF'},
-{id:'stamina',name:'SPIN CORE',icon:'✧',desc:'+8 Stamina capacity',cost:90,stat:'STA'}
+{id:'attack',name:'ATTACK CORE',icon:'✦',desc:'Increase attack power',stat:'ATK',bonuses:[8,12,16],costs:[90,160,260]},
+{id:'defense',name:'GUARD CORE',icon:'◈',desc:'Increase defense power',stat:'DEF',bonuses:[8,12,16],costs:[90,160,260]},
+{id:'stamina',name:'SPIN CORE',icon:'✧',desc:'Increase stamina capacity',stat:'STA',bonuses:[8,12,16],costs:[90,160,260]}
 ];
+function upgradeLevel(target,id){const value=save.upgrades?.[target]?.[id];return value===true?1:Math.max(0,Math.min(3,Number(value)||0))}
 let shopMessageTimer=null;
 function shopMessage(message,tone='info'){
  const el=$('#shopMessage');if(!el)return;
@@ -47,17 +48,23 @@ function renderShop(){
  const claimed=save.dailyClaim===new Date().toISOString().slice(0,10);
  $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY':'CLAIM +50';
  $('#shopGrid').innerHTML=SHOP_ITEMS.map(it=>{
-  const owned=!!(save.upgrades?.[target]?.[it.id]);
-  return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p><small>PERMANENT UPGRADE · '+it.cost+' COINS</small></div><button class="shop-buy" data-buy="'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+it.cost)+'</button></article>';
+  const level=upgradeLevel(target,it.id),maxed=level>=3,nextCost=it.costs[level],nextBonus=it.bonuses[level];
+  const totalBonus=it.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);
+  const progress='<div class="upgrade-levels">'+[1,2,3].map(n=>'<i class="'+(n<=level?'filled':'')+'"></i>').join('')+'</div>';
+  const levelText='LEVEL '+level+'/3';
+  const detail=maxed?'MAX LEVEL · +'+totalBonus+' '+it.stat:'NEXT: +'+nextBonus+' '+it.stat+' · '+nextCost+' COINS';
+  return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p>'+progress+'<small>'+levelText+' · '+detail+'</small></div><button class="shop-buy" data-buy="'+it.id+'" '+(maxed?'disabled':'')+'>'+(maxed?'MAXED':'UPGRADE '+(level+1)+' · ◆ '+nextCost)+'</button></article>';
  }).join('');
 }
 function buyUpgrade(id){
  const item=SHOP_ITEMS.find(x=>x.id===id),target=$('#shopTop').value;
  if(!item)return;
- if(save.upgrades?.[target]?.[id]){shopMessage('Upgrade already owned for this Beyblade.','info');return}
- if(save.coins<item.cost){shopMessage('Not enough coins. Win battles or claim your daily supply.','error');return}
- save.coins-=item.cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=true;
- persist();renderShop();shopMessage(item.name+' installed on '+top(target).name+'!','success');
+ const level=upgradeLevel(target,id);
+ if(level>=3){shopMessage('This upgrade is already at MAX LEVEL.','info');return}
+ const cost=item.costs[level],nextLevel=level+1;
+ if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins for Level '+nextLevel+'.','error');return}
+ save.coins-=cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=nextLevel;
+ persist();renderShop();shopMessage(item.name+' upgraded to Level '+nextLevel+' for '+top(target).name+'!','success');
 }
 $('#shopGrid').addEventListener('click',e=>{
  const button=e.target.closest('[data-buy]');if(button&&!button.disabled)buyUpgrade(button.dataset.buy);
@@ -73,7 +80,7 @@ function renderProfile(){$('#playerName').value=save.name;let total=save.wins+sa
 function renderHistory(){$('#historyList').innerHTML=save.history.length?save.history.map(h=>'<p><b>'+h.result+'</b> · '+h.top+' vs '+h.opponent+' · '+h.duration+'s · '+h.date+'</p>').join(''):'<p>No battles recorded yet. Your future matches will appear here.</p>'}
 function renderBuilder(){$('#buildBase').innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');if(save.build){$('#buildName').value=save.build.name;$('#buildBase').value=save.build.base;$('#ring').value=save.build.ring;$('#weight').value=save.build.weight;$('#tip').value=save.build.tip}updateBuildStats()}
 function updateBuildStats(){let t=top($('#buildBase').value),a=t.atk,d=t.def,s=t.sta;if($('#ring').value==='aggressive')a+=12,d-=5;if($('#ring').value==='guard')d+=12,a-=6;if($('#weight').value==='heavy')d+=10,s-=5;if($('#weight').value==='light')s+=7,d-=5;if($('#tip').value==='rush')a+=5,s-=5;if($('#tip').value==='hold')d+=5,s+=5;$('#buildStats').textContent='PREVIEW · ATK '+a+' / DEF '+d+' / STA '+s+' · These parts modify battle stats.'}
-function fighter(id,x,y,player){let t=top(id),build=player?save.build:null,atk=t.atk,def=t.def,sta=t.sta,mods=save.upgrades?.[id]||{};if(mods.attack)atk+=8;if(mods.defense)def+=8;if(mods.stamina)sta+=8;if(build&&build.base===id){if(build.ring==='aggressive'){atk+=12;def-=5}if(build.ring==='guard'){def+=12;atk-=6}if(build.weight==='heavy'){def+=10;sta-=5}if(build.weight==='light'){sta+=7;def-=5}if(build.tip==='rush'){atk+=5;sta-=5}if(build.tip==='hold'){def+=5;sta+=5}}return {id,name:t.name,color:t.color,x,y,vx:0,vy:0,angle:0,spin:100,stamina:100,atk,def,sta,speed:t.speed,weight:t.weight,player,guard:false,cool:0,burst:0,orbit:Math.random()*6.28}}
+function fighter(id,x,y,player){let t=top(id),build=player?save.build:null,atk=t.atk,def=t.def,sta=t.sta,mods=save.upgrades?.[id]||{};for(const item of SHOP_ITEMS){const level=upgradeLevel(id,item.id),bonus=item.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);if(item.stat==='ATK')atk+=bonus;if(item.stat==='DEF')def+=bonus;if(item.stat==='STA')sta+=bonus;}if(build&&build.base===id){if(build.ring==='aggressive'){atk+=12;def-=5}if(build.ring==='guard'){def+=12;atk-=6}if(build.weight==='heavy'){def+=10;sta-=5}if(build.weight==='light'){sta+=7;def-=5}if(build.tip==='rush'){atk+=5;sta-=5}if(build.tip==='hold'){def+=5;sta+=5}}return {id,name:t.name,color:t.color,x,y,vx:0,vy:0,angle:0,spin:100,stamina:100,atk,def,sta,speed:t.speed,weight:t.weight,player,guard:false,cool:0,burst:0,orbit:Math.random()*6.28}}
 function randOther(id){let arr=TOPS.filter(t=>t.id!==id);return arr[Math.floor(Math.random()*arr.length)].id}
 function bootBattle(){requestFullscreen();mode=$('#mode').value;chosenArena=$('#arena').value;let enemy=randOther(selected);match={time:0,energy:0,collisions:0,ended:false,paused:false,enemy:enemy,records:[],events:[],aiStyle:$('#personality').value,difficulty:$('#difficulty').value};match.A=fighter(selected,350,265,true);match.B=fighter(mode==='local'?enemy:enemy,610,265,false);$('#leftName').textContent=match.A.name;$('#rightName').textContent=mode==='local'?match.B.name:'CPU · '+match.difficulty.toUpperCase();show('battle');prepareBattleDisplay();if(game){game.destroy(true);game=null}game=new Phaser.Game({type:Phaser.CANVAS,parent:'game',width:960,height:540,pixelArt:true,backgroundColor:'#101a30',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:false,roundPixels:true},scene:{create:function(){scene=this;this.controls=this.input.keyboard.addKeys('W,A,S,D,E,SPACE,SHIFT,UP,DOWN,LEFT,RIGHT,ENTER,CTRL');this.physicsWorld=null;this.last=0;this.acc=0;this.particles=[];this.drawGraphics=this.add.graphics();this.input.keyboard.on('keydown-ESC',()=>togglePause());this.countdown=3;this.countdownText=this.add.text(480,250,'3',{fontFamily:'monospace',fontSize:'64px',color:'#ffdc83',fontStyle:'bold'}).setOrigin(.5).setDepth(10);this.time.delayedCall(750,()=>this.countdownText.setText('2'));this.time.delayedCall(1500,()=>this.countdownText.setText('1'));this.time.delayedCall(2250,()=>this.countdownText.destroy());if(pendingHudEdit){pendingHudEdit=false;this.time.delayedCall(250,()=>openHudEditor())}},update:function(time,delta){if(!match||match.ended||match.paused)return;this.acc+=Math.min(delta,50)/1000;const step=1/60;while(this.acc>=step){fixedUpdate(step);this.acc-=step}renderArena(this.drawGraphics,this);}}});}
 function fixedUpdate(dt){let m=match,A=m.A,B=m.B;m.time+=dt;let input=readInput();steer(A,input.x,input.y,dt);A.guard=input.guard;if(input.attack&&A.cool<=0){attack(A,B);A.cool=.55}if(input.special&&m.energy>=100){burst(A,B);m.energy=0}if(mode==='local'){steer(B,input.p2x,input.p2y,dt);B.guard=input.p2guard;if(input.p2attack&&B.cool<=0){attack(B,A);B.cool=.55}if(input.p2special&&B.burst>=100){burst(B,A);B.burst=0}}else aiThink(A,B,dt);A.cool=Math.max(0,A.cool-dt);B.cool=Math.max(0,B.cool-dt);collide(A,B,dt);boundary(A,B,dt);drain(A,dt);drain(B,dt);m.energy=Math.min(100,m.energy);m.A.burst=m.energy;$('#energy').style.width=m.energy+'%';$('#energyText').textContent=Math.round(m.energy)+'%';if(Math.floor(m.time*4)!==Math.floor((m.time-dt)*4)){m.records.push(snapshot())}if(A.stamina<=0||A.spin<=0||B.stamina<=0||B.spin<=0||m.time>180)finish(A.stamina+A.spin>=B.stamina+B.spin?'PLAYER':'RIVAL','SPIN FINISH');$('#clock').textContent=String(Math.floor(m.time/60)).padStart(2,'0')+':'+String(Math.floor(m.time%60)).padStart(2,'0');$('#leftStamina').style.width=Math.max(0,A.stamina)+'%';$('#rightStamina').style.width=Math.max(0,B.stamina)+'%';$('#leftSpin').textContent='SPIN '+Math.round(A.spin)+'%';$('#rightSpin').textContent='SPIN '+Math.round(B.spin)+'%'}
