@@ -28,22 +28,46 @@ const SHOP_ITEMS=[
 {id:'defense',name:'GUARD CORE',icon:'◈',desc:'+8 Defense power',cost:90,stat:'DEF'},
 {id:'stamina',name:'SPIN CORE',icon:'✧',desc:'+8 Stamina capacity',cost:90,stat:'STA'}
 ];
+let shopMessageTimer=null;
+function shopMessage(message,tone='info'){
+ const el=$('#shopMessage');if(!el)return;
+ el.textContent=message;el.dataset.tone=tone;el.classList.add('show');
+ clearTimeout(shopMessageTimer);shopMessageTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
 function renderShop(){
- const sel=$('#shopTop');sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=selected;
+ const sel=$('#shopTop');
+ // Build the options once. Rebuilding them on every change reset the player's choice.
+ if(sel.options.length!==TOPS.length){
+  const previous=sel.value;
+  sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
+  sel.value=TOPS.some(t=>t.id===previous)?previous:(TOPS.some(t=>t.id===selected)?selected:TOPS[0].id);
+ }
+ const target=sel.value||selected;
  $('#shopCoins').textContent=save.coins;
  const claimed=save.dailyClaim===new Date().toISOString().slice(0,10);
- $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY': 'CLAIM +50';
- $('#shopGrid').innerHTML=SHOP_ITEMS.map(it=>{let owned=!!(save.upgrades?.[sel.value]?.[it.id]);return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(sel.value).name+'</p><small>PERMANENT UPGRADE</small></div><button class="shop-buy" data-buy="'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+it.cost)+'</button></article>'}).join('');
- $('[data-buy]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.buy));
+ $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY':'CLAIM +50';
+ $('#shopGrid').innerHTML=SHOP_ITEMS.map(it=>{
+  const owned=!!(save.upgrades?.[target]?.[it.id]);
+  return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p><small>PERMANENT UPGRADE · '+it.cost+' COINS</small></div><button class="shop-buy" data-buy="'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+it.cost)+'</button></article>';
+ }).join('');
 }
 function buyUpgrade(id){
  const item=SHOP_ITEMS.find(x=>x.id===id),target=$('#shopTop').value;
- if(!item||save.upgrades?.[target]?.[id]||save.coins<item.cost)return;
+ if(!item)return;
+ if(save.upgrades?.[target]?.[id]){shopMessage('Upgrade already owned for this Beyblade.','info');return}
+ if(save.coins<item.cost){shopMessage('Not enough coins. Win battles or claim your daily supply.','error');return}
  save.coins-=item.cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=true;
- persist();renderShop();
+ persist();renderShop();shopMessage(item.name+' installed on '+top(target).name+'!','success');
 }
+$('#shopGrid').addEventListener('click',e=>{
+ const button=e.target.closest('[data-buy]');if(button&&!button.disabled)buyUpgrade(button.dataset.buy);
+});
 $('#shopTop').addEventListener('change',renderShop);
-$('#claimDaily').onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.dailyClaim===today)return;save.dailyClaim=today;save.coins+=50;persist();renderShop()};
+$('#claimDaily').onclick=()=>{
+ const today=new Date().toISOString().slice(0,10);
+ if(save.dailyClaim===today){shopMessage('Daily supply already claimed today.','info');return}
+ save.dailyClaim=today;save.coins+=50;persist();renderShop();shopMessage('+50 coins added to your wallet!','success');
+};
 
 function renderProfile(){$('#playerName').value=save.name;let total=save.wins+save.losses,wr=total?Math.round(save.wins/total*100):0;$('#profileStats').innerHTML=[['LEVEL',save.level],['WINS',save.wins],['LOSSES',save.losses],['WIN RATE',wr+'%'],['RANK',rankName()],['RANK PTS',save.rankPoints],['COINS',save.coins],['XP',save.xp],['COLLECTION','8 / 8']].map(x=>'<div class="stat"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')}
 function renderHistory(){$('#historyList').innerHTML=save.history.length?save.history.map(h=>'<p><b>'+h.result+'</b> · '+h.top+' vs '+h.opponent+' · '+h.duration+'s · '+h.date+'</p>').join(''):'<p>No battles recorded yet. Your future matches will appear here.</p>'}
