@@ -111,3 +111,77 @@ body:has(#home.active) #app{max-width:none;width:100%;min-height:100vh;padding:0
  #home.active .clean-menu{width:min(100%,300px);gap:8px}
  #home.active .clean-menu-btn{min-height:45px}
 }
+
+
+/* SpinClash landscape battle HUD — scoped to #battle; home menu remains untouched. */
+#battle.active.battle-screen{position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#070d19;display:block;animation:none;touch-action:none}
+body:has(#battle.active){overflow:hidden}
+body:has(#battle.active)>.topbar,body:has(#battle.active)>footer{display:none}
+body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
+#battle .battle-hud{position:absolute;z-index:5;left:3%;right:10%;top:max(8px,env(safe-area-inset-top));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,24px);align-items:center;pointer-events:none}
+#battle .fighter{min-width:0;max-width:290px;background:#091526c9;border:1px solid #6e91ae55;border-radius:12px;padding:7px 11px;backdrop-filter:blur(8px)}
+#battle .fighter.right{justify-self:end;text-align:right}
+#battle .fighter b{font:800 clamp(8px,1.4vw,12px) var(--display);letter-spacing:.7px}
+#battle .fighter small{font:700 8px var(--display);color:#a8c0d8}
+#battle .meter{height:5px;background:#263b55;border-radius:10px;overflow:hidden;margin:4px 0}
+#battle .meter i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#37d9d5,#9af7e9);border-radius:inherit}
+#battle .clock{font:800 clamp(13px,2vw,19px) var(--display);color:#fff;text-shadow:0 2px 12px #43e8e0;min-width:58px;text-align:center}
+#battle #game-frame{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:#080f1c;overflow:hidden}
+#battle #game,#battle #game canvas{width:100%!important;height:100%!important;display:block}
+#battle #game canvas{object-fit:contain;touch-action:none}
+#battle .battle-bottom{position:absolute;z-index:5;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(30vw,280px);pointer-events:none}
+#battle .energy{padding:7px 10px;background:#091526c9;border:1px solid #6e91ae55;border-radius:10px;backdrop-filter:blur(8px)}
+#battle .energy label{font:700 8px var(--display);color:#b9cce0;display:flex;justify-content:space-between;gap:8px}
+#battle .energy label b{color:var(--cyan)}
+#battle .pause-control,.hud-control{position:absolute;z-index:8;display:grid;place-items:center;border-radius:50%;padding:0;touch-action:none;user-select:none;-webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+#battle .pause-control{width:42px;height:42px;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));font:800 18px Arial;background:#0a1729c9;border:1px solid #9cb7d477;color:#eaf8ff;backdrop-filter:blur(8px)}
+#mobile-controls{position:absolute;inset:0;z-index:7;pointer-events:none}
+#mobile-controls .hud-control{pointer-events:auto}
+.virtual-joystick{left:5vw;bottom:8vh;width:clamp(104px,18vw,150px);height:clamp(104px,18vw,150px);background:transparent;border:0;display:grid;place-items:center}
+.joystick-ring{width:100%;height:100%;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 28%,#284766aa,#0b192bd9 68%);border:2px solid #8bb6d577;box-shadow:inset 0 0 0 7px #9bc5e514,0 8px 24px #0008,0 0 18px #43e8e022}
+.joystick-ring:before{content:"";position:absolute;inset:13%;border:1px dashed #9cc9e555;border-radius:50%}
+.joystick-knob{position:absolute;left:50%;top:50%;width:43%;height:43%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 28%,#e8f8ff,#6d9bb9 35%,#24425e 72%,#102137);border:2px solid #c9e9fa;box-shadow:0 4px 10px #0009,inset 0 -5px 8px #06132288;pointer-events:none}
+.action-cluster{position:absolute;right:5vw;bottom:7vh;width:clamp(150px,24vw,210px);height:clamp(130px,22vw,185px);pointer-events:none}
+.action-control{width:clamp(55px,9vw,72px);height:clamp(55px,9vw,72px);font-size:23px;color:#dffaff;background:radial-gradient(circle at 35% 25%,#2c4b66ed,#0b192beF 72%);border:1px solid #8db8d899;box-shadow:0 5px 14px #0008,inset 0 0 0 4px #b5d8e51a;backdrop-filter:blur(7px)}
+.action-control:active,.action-control.pressed{transform:scale(.92);box-shadow:0 0 22px #43e8e099,inset 0 0 0 4px #b5d8e544}
+.action-cluster .action-control{position:absolute;pointer-events:auto}
+.action-cluster [data-action=guard]{right:0;bottom:0}
+.action-cluster [data-action=attack]{right:60px;top:0;width:clamp(64px,10vw,82px);height:clamp(64px,10vw,82px);font-size:27px;border-color:#ffad70aa;color:#ffe0bf;box-shadow:0 0 20px #ff9b4533}
+.action-cluster [data-action=special]{left:0;bottom:0;color:#b9faff;border-color:#50e7e2aa}
+#battle .hud-editor{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:#030914b8;backdrop-filter:blur(5px);touch-action:auto}
+#battle .hud-editor.open{display:flex}
+.hud-editor-card{width:min(390px,calc(100vw - 30px));padding:17px;background:#101e32f2;border:1px solid #5b7d9b;border-radius:16px;box-shadow:0 18px 55px #0009}
+.hud-editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hud-editor-head small{font:700 8px var(--display);letter-spacing:1.5px;color:var(--cyan)}
+.hud-editor-head h3{font:800 17px var(--display);margin:5px 0}
+.hud-editor-card p{font-size:14px;color:#a9bdd2;line-height:1.4}
+.editor-close{width:34px;height:34px;border-radius:50%;padding:0;font-size:22px}
+.editor-selection{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor-selection label{font:700 8px var(--display);color:#b9d0e5}
+.editor-selection input{width:100%;accent-color:var(--cyan)}
+.editor-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+#battle.hud-editing .hud-control{outline:1px dashed #6debe4!important;cursor:grab}
+#battle.hud-editing #mobile-controls{pointer-events:auto}
+#battle.hud-editing .pause-control{pointer-events:auto}
+#battle.hud-editing .hud-editor{pointer-events:none;background:transparent;backdrop-filter:none;align-items:flex-end;padding-bottom:12px}
+#battle.hud-editing .hud-editor-card{pointer-events:auto;max-width:340px;margin:0 12px}
+#battle.hud-editing .hud-editor-card p{font-size:12px;margin:5px 0}
+#battle.hud-editing .hud-editor-head h3{font-size:14px}
+#battle.hud-editing .editor-selection{gap:8px}
+#battle.hud-editing .editor-actions{margin-top:5px}
+@media(orientation:portrait) and (max-width:900px){
+ #battle.active:before{content:"ROTATE YOUR PHONE";position:absolute;z-index:40;inset:0;display:grid;place-items:center;background:#07101fee;color:#eaf8ff;font:800 15px var(--display);letter-spacing:2px;pointer-events:none}
+ #battle.active:after{content:"↻";position:absolute;z-index:41;top:calc(50% + 28px);left:50%;transform:translateX(-50%);font-size:28px;color:var(--cyan);pointer-events:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #battle .battle-hud{left:2%;right:9%;top:4px}
+ #battle .fighter{padding:4px 8px}
+ #battle .fighter .meter{height:4px;margin:2px 0}
+ #battle .battle-bottom{bottom:4px;width:min(25vw,220px)}
+ .virtual-joystick{bottom:5vh}
+ .action-cluster{bottom:4vh}
+ #battle .pause-control{top:5px}
+}
+@media(pointer:fine){
+ #mobile-controls{opacity:.82}
+}
