@@ -29,7 +29,7 @@ const SHOP_ITEMS=[
 {id:'stamina',name:'SPIN CORE',icon:'✧',desc:'+8 Stamina capacity',cost:90,stat:'STA'}
 ];
 function renderShop(){
- const sel=$('#shopTop');sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=selected;
+ const sel=$('#shopTop');sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=selected;syncCustomSelect(sel);
  $('#shopCoins').textContent=save.coins;
  const claimed=save.dailyClaim===new Date().toISOString().slice(0,10);
  $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY': 'CLAIM +50';
@@ -44,6 +44,34 @@ function buyUpgrade(id){
 }
 $('#shopTop').addEventListener('change',renderShop);
 $('#claimDaily').onclick=()=>{let today=new Date().toISOString().slice(0,10);if(save.dailyClaim===today)return;save.dailyClaim=today;save.coins+=50;persist();renderShop()};
+
+
+/* SpinClash themed select popups. Native selects remain the data source. */
+function syncCustomSelect(select){
+ if(!select)return;
+ let shell=select.closest('.custom-select-shell');
+ if(!shell){
+  shell=document.createElement('div');shell.className='custom-select-shell';
+  select.parentNode.insertBefore(shell,select);shell.appendChild(select);
+  select.classList.add('native-select-source');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  const value=document.createElement('span');value.className='custom-select-value';const chevron=document.createElement('i');chevron.textContent='⌄';trigger.append(value,chevron);
+  const menu=document.createElement('div');menu.className='custom-select-menu';menu.setAttribute('role','listbox');
+  shell.append(trigger,menu);
+  trigger.addEventListener('click',()=>{let open=shell.classList.contains('is-open');closeCustomSelects();if(!open){shell.classList.add('is-open');trigger.setAttribute('aria-expanded','true')}});
+ }
+ const trigger=shell.querySelector('.custom-select-trigger'),value=shell.querySelector('.custom-select-value'),menu=shell.querySelector('.custom-select-menu');
+ value.textContent=select.selectedOptions[0]?.textContent||'Select option';
+ menu.innerHTML=[...select.options].map((o,i)=>'<button type="button" class="custom-select-option '+(o.selected?'is-selected':'')+'" role="option" aria-selected="'+o.selected+'" data-option-index="'+i+'" '+(o.disabled?'disabled':'')+'><span>'+o.textContent+'</span><i>'+(o.selected?'✓':'')+'</i></button>').join('');
+ menu.querySelectorAll('[data-option-index]').forEach(btn=>btn.addEventListener('click',()=>{
+  select.selectedIndex=+btn.dataset.optionIndex;select.dispatchEvent(new Event('change',{bubbles:true}));syncCustomSelect(select);closeCustomSelects();
+ }));
+ trigger.disabled=select.disabled;
+}
+function closeCustomSelects(){$('.custom-select-shell.is-open').forEach(s=>{s.classList.remove('is-open');s.querySelector('.custom-select-trigger')?.setAttribute('aria-expanded','false')})}
+function initCustomSelects(){$('select').forEach(syncCustomSelect)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.custom-select-shell'))closeCustomSelects()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCustomSelects()});
 
 function renderProfile(){$('#playerName').value=save.name;let total=save.wins+save.losses,wr=total?Math.round(save.wins/total*100):0;$('#profileStats').innerHTML=[['LEVEL',save.level],['WINS',save.wins],['LOSSES',save.losses],['WIN RATE',wr+'%'],['RANK',rankName()],['RANK PTS',save.rankPoints],['COINS',save.coins],['XP',save.xp],['COLLECTION','8 / 8']].map(x=>'<div class="stat"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')}
 function renderHistory(){$('#historyList').innerHTML=save.history.length?save.history.map(h=>'<p><b>'+h.result+'</b> · '+h.top+' vs '+h.opponent+' · '+h.duration+'s · '+h.date+'</p>').join(''):'<p>No battles recorded yet. Your future matches will appear here.</p>'}
@@ -158,5 +186,5 @@ $('#shake').onchange=e=>{save.settings.shake=e.target.checked;persist()};$('#par
 $('#exportSave').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));a.href=u;a.download='pixel-beyblade-save.json';a.click();URL.revokeObjectURL(u)};
 $('#importSave').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.version!==2)throw Error('Save version not supported');save={...structuredClone(DEFAULT),...x};persist();alert('Save imported')}catch(err){alert('Could not import this save file.')}};
 $('#resetSave').onclick=()=>{if(confirm('Reset all local game progress? This cannot be undone.')){localStorage.removeItem('pixelBeybladeSave');save=structuredClone(DEFAULT);persist();show('home')}};
-persist();renderTopSelect();applyHud();
+persist();renderTopSelect();applyHud();initCustomSelects();
 })();
