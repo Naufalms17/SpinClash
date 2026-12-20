@@ -2,29 +2,31 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TOPS=[
-{id:'inferno',name:'INFERNO DRAGON',type:'ATTACK',color:0xff4f62,atk:92,def:62,sta:70,weight:78,speed:88,passive:'Impact bonus',special:'Dragon Burst'},
-{id:'thunder',name:'THUNDER WOLF',type:'SPEED',color:0xffd34e,atk:78,def:65,sta:76,weight:64,speed:98,passive:'Fast recovery',special:'Thunder Strike'},
-{id:'shadow',name:'SHADOW PHANTOM',type:'BALANCE',color:0xa77bff,atk:78,def:78,sta:82,weight:72,speed:84,passive:'Adaptive drift',special:'Shadow Dash'},
-{id:'iron',name:'IRON TITAN',type:'DEFENSE',color:0x65c8dc,atk:62,def:96,sta:82,weight:98,speed:58,passive:'Reduced knockback',special:'Iron Fortress'},
-{id:'aqua',name:'AQUA SERPENT',type:'BALANCE',color:0x46e6cb,atk:74,def:80,sta:88,weight:75,speed:78,passive:'Stable spin',special:'Aqua Vortex'},
-{id:'solar',name:'SOLAR PHOENIX',type:'STAMINA',color:0xffa64d,atk:72,def:76,sta:98,weight:68,speed:76,passive:'Spin reserve',special:'Phoenix Rebirth'},
-{id:'cyclone',name:'CYCLONE TIGER',type:'ATTACK',color:0x91e86c,atk:88,def:68,sta:72,weight:74,speed:91,passive:'Ramming speed',special:'Cyclone Storm'},
-{id:'frost',name:'FROST REAPER',type:'DEFENSE',color:0x9bcaff,atk:68,def:92,sta:84,weight:90,speed:66,passive:'Guard efficiency',special:'Frost Impact'}
+{id:'inferno',name:'AERO STRIKER',type:'BALANCE',color:0x55cfff,atk:64,def:64,sta:68,weight:68,speed:70,price:0,tier:'STARTER',passive:'Balanced control',special:'Aero Dash'},
+{id:'thunder',name:'THUNDER WOLF',type:'SPEED',color:0xffd34e,atk:78,def:65,sta:76,weight:64,speed:98,price:650,tier:'RARE',passive:'Fast recovery',special:'Thunder Strike'},
+{id:'shadow',name:'SHADOW PHANTOM',type:'BALANCE',color:0xa77bff,atk:78,def:78,sta:82,weight:72,speed:84,price:850,tier:'RARE',passive:'Adaptive drift',special:'Shadow Dash'},
+{id:'iron',name:'IRON TITAN',type:'DEFENSE',color:0x65c8dc,atk:62,def:96,sta:82,weight:98,speed:58,price:1100,tier:'EPIC',passive:'Reduced knockback',special:'Iron Fortress'},
+{id:'aqua',name:'AQUA SERPENT',type:'BALANCE',color:0x46e6cb,atk:74,def:80,sta:88,weight:75,speed:78,price:850,tier:'RARE',passive:'Stable spin',special:'Aqua Vortex'},
+{id:'solar',name:'SOLAR PHOENIX',type:'STAMINA',color:0xffa64d,atk:72,def:76,sta:98,weight:68,speed:76,price:1300,tier:'EPIC',passive:'Spin reserve',special:'Phoenix Rebirth'},
+{id:'cyclone',name:'CYCLONE TIGER',type:'ATTACK',color:0x91e86c,atk:88,def:68,sta:72,weight:74,speed:91,price:1200,tier:'EPIC',passive:'Ramming speed',special:'Cyclone Storm'},
+{id:'frost',name:'FROST REAPER',type:'DEFENSE',color:0x9bcaff,atk:68,def:92,sta:84,weight:90,speed:66,price:1500,tier:'LEGENDARY',passive:'Guard efficiency',special:'Frost Impact'}
 ];
 const ARENAS={classic:{bg:0x101a30,floor:0x26334a,rail:0x9aabc9,accent:0x55f4e7},neon:{bg:0x100e2b,floor:0x26234c,rail:0x55f4e7,accent:0xff4fbd},volcano:{bg:0x26121c,floor:0x48202a,rail:0xff8050,accent:0xffc34f},ice:{bg:0x0c2034,floor:0x1e3d56,rail:0x9beaff,accent:0x5be4ff}};
-const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',mastery:{},upgrades:{},inventory:{skins:[],parts:[]},equippedSkin:{},equippedParts:{},dailyClaim:'' ,history:[],settings:{shake:true,particles:true,music:35,sfx:70,hud:{}},build:null,achievements:[]};
+const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',ownedTops:['inferno'],mastery:{},upgrades:{},inventory:{skins:[],parts:[]},equippedSkin:{},equippedParts:{},dailyClaim:'' ,history:[],settings:{shake:true,particles:true,music:35,sfx:70,hud:{}},build:null,achievements:[]};
 let save=loadSave(),selected=save.selected,mode='ai',game=null,scene=null,match=null,chosenArena='classic',lastResult=null;
 const touchInput={x:0,y:0,guard:false,attack:false,special:false};let selectedHud=null,hudEdit=false,pendingHudEdit=false;const HUD_IDS=['virtual-joystick','pause','guard','attack','special'];
-function loadSave(){try{const v=JSON.parse(localStorage.getItem('pixelBeybladeSave'));return v&&v.version===2?{...structuredClone(DEFAULT),...v,settings:{...structuredClone(DEFAULT.settings),...(v.settings||{}),hud:{...(v.settings?.hud||{})}}}:structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)}}
+function loadSave(){try{const v=JSON.parse(localStorage.getItem('pixelBeybladeSave'));return v&&v.version===2?{...structuredClone(DEFAULT),...v,ownedTops:Array.isArray(v.ownedTops)?v.ownedTops:['inferno'],settings:{...structuredClone(DEFAULT.settings),...(v.settings||{}),hud:{...(v.settings?.hud||{})}}}:structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)}}
 function persist(){localStorage.setItem('pixelBeybladeSave',JSON.stringify(save));$('#level').textContent='LV '+save.level;$('#rank').textContent=rankName();$('#coins').textContent='◆ '+save.coins;if($('#homePlayer'))$('#homePlayer').textContent=save.name}
 function rankName(){return save.rankPoints>=1800?'MASTER':save.rankPoints>=1300?'DIAMOND':save.rankPoints>=900?'PLATINUM':save.rankPoints>=550?'GOLD':save.rankPoints>=250?'SILVER':'BRONZE'}
 function show(id){if(id!=='battle'){if(hudEdit)closeHudEditor();try{if(document.fullscreenElement)document.exitFullscreen?.();screen.orientation?.unlock?.()}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));if(id==='collection')renderCollection();if(id==='shop')renderShop();if(id==='profile')renderProfile();if(id==='history')renderHistory();if(id==='battleSetup')renderTopSelect();if(id==='builder')renderBuilder()}
 function top(id){return TOPS.find(t=>t.id===id)||TOPS[0]}
-function renderTopSelect(){$('#topSelect').innerHTML=TOPS.map(t=>'<button class="top-option '+(t.id===selected?'selected':'')+'" data-top="'+t.id+'"><span class="sprite sprite-'+t.id+' " style="--c:#'+t.color.toString(16).padStart(6,'0')+'"></span><span><strong>'+t.name+'</strong><small>'+t.type+' · ATK '+t.atk+' · DEF '+t.def+' · STA '+t.sta+'</small></span></button>').join('');$$('[data-top]').forEach(b=>b.onclick=()=>{selected=b.dataset.top;save.selected=selected;persist();renderTopSelect()})}
-function renderCollection(){$('#collectionGrid').innerHTML=TOPS.map(t=>'<article class="collection-card"><span class="sprite sprite-'+t.id+' " style="--c:#'+t.color.toString(16).padStart(6,'0')+'"></span><div><strong>'+t.name+'</strong><small>'+t.type+' · '+t.special+'<br>ATK '+t.atk+' / DEF '+t.def+' / STA '+t.sta+'<br>Mastery '+(save.mastery[t.id]||0)+'</small></div></article>').join('')}
+function ownsTop(id){return (save.ownedTops||['inferno']).includes(id)}
+function buyTop(id){const t=top(id);if(id==='inferno'||ownsTop(id))return;if(save.coins<t.price){shopMessage('Not enough coins. You need '+t.price+' coins.','error');return}save.coins-=t.price;save.ownedTops=save.ownedTops||['inferno'];save.ownedTops.push(id);persist();renderShop();shopMessage(t.name+' unlocked!','success')}
+function renderTopSelect(){if(!ownsTop(selected)){selected='inferno';save.selected=selected;persist()}$('#topSelect').innerHTML=TOPS.filter(t=>ownsTop(t.id)).map(t=>'<button class="top-option '+(t.id===selected?'selected':'')+'" data-top="'+t.id+'"><span class="sprite sprite-'+t.id+' " style="--c:#'+t.color.toString(16).padStart(6,'0')+'"></span><span><strong>'+t.name+'</strong><small>'+t.type+' · ATK '+t.atk+' · DEF '+t.def+' · STA '+t.sta+'</small></span></button>').join('');$$('[data-top]').forEach(b=>b.onclick=()=>{selected=b.dataset.top;save.selected=selected;persist();renderTopSelect()})}
+function renderCollection(){$('#collectionGrid').innerHTML=TOPS.map(t=>{const owned=ownsTop(t.id);return '<article class="collection-card"><span class="sprite sprite-'+t.id+' " style="--c:#'+t.color.toString(16).padStart(6,'0')+'"></span><div><strong>'+t.name+'</strong><small>'+t.type+' · '+t.special+'<br>ATK '+t.atk+' / DEF '+t.def+' / STA '+t.sta+'<br>'+(owned?'OWNED · Mastery '+(save.mastery[t.id]||0):t.tier+' · LOCKED · ◆ '+t.price)+'</small></div></article>'}).join('')}
 
 const SHOP_ITEMS=[
-{id:'attack',name:'ATTACK CORE',icon:'✦',desc:'Increase attack power',stat:'ATK',bonuses:[8,12,16],costs:[90,160,260]},
+{id:'attack',name:'ATTACK CORE',icon:'✦',desc:'Increase attack power',stat:'ATK',bonuses:[8,12,16],costs:[120,220,360]},
 {id:'defense',name:'GUARD CORE',icon:'◈',desc:'Increase defense power',stat:'DEF',bonuses:[8,12,16],costs:[90,160,260]},
 {id:'stamina',name:'SPIN CORE',icon:'✧',desc:'Increase stamina capacity',stat:'STA',bonuses:[8,12,16],costs:[90,160,260]}
 ];
@@ -34,25 +36,27 @@ const SHOP_SKINS=[
 {id:'toxic',name:'TOXIC CIRCUIT',desc:'Electric lime finish',cost:150,colors:{inferno:0xb4f45b,thunder:0xe4f45b,shadow:0xb2e86c,iron:0x9ee58b,aqua:0x65efb0,solar:0xd4ed61,cyclone:0x91f05b,frost:0xa7e88b}}
 ];
 const SHOP_PARTS=[
-{id:'aero',name:'AERO DRIVE BIT',slot:'BIT',desc:'+8 speed, agile movement',cost:140,stats:{speed:8}},
-{id:'fortress',name:'FORTRESS RATCHET',slot:'RATCHET',desc:'+8 defense, -4 speed',cost:160,stats:{def:8,speed:-4}},
-{id:'impact',name:'IMPACT BLADE',slot:'BLADE',desc:'+8 attack, -4 stamina',cost:160,stats:{atk:8,sta:-4}},
-{id:'endurance',name:'ENDURANCE BIT',slot:'BIT',desc:'+10 stamina, -5 attack',cost:170,stats:{sta:10,atk:-5}}
+{id:'aero',name:'AERO DRIVE BIT',slot:'BIT',desc:'+8 speed, agile movement',cost:180,stats:{speed:8}},
+{id:'fortress',name:'FORTRESS RATCHET',slot:'RATCHET',desc:'+8 defense, -4 speed',cost:220,stats:{def:8,speed:-4}},
+{id:'impact',name:'IMPACT BLADE',slot:'BLADE',desc:'+8 attack, -4 stamina',cost:220,stats:{atk:8,sta:-4}},
+{id:'endurance',name:'ENDURANCE BIT',slot:'BIT',desc:'+10 stamina, -5 attack',cost:240,stats:{sta:10,atk:-5}}
 ];
-let activeShopTab='upgrades';
+let activeShopTab='beyblades';
 function upgradeLevel(target,id){const value=save.upgrades?.[target]?.[id];return value===true?1:Math.max(0,Math.min(3,Number(value)||0))}
 let shopMessageTimer=null;
 function shopMessage(message,tone='info'){const el=$('#shopMessage');if(!el)return;el.textContent=message;el.dataset.tone=tone;el.classList.add('show');clearTimeout(shopMessageTimer);shopMessageTimer=setTimeout(()=>el.classList.remove('show'),2600)}
 function hasItem(group,id){return (save.inventory?.[group]||[]).includes(id)}
 function renderShop(){
  const sel=$('#shopTop');
- if(sel.options.length!==TOPS.length){const previous=sel.value;sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=TOPS.some(t=>t.id===previous)?previous:(TOPS.some(t=>t.id===selected)?selected:TOPS[0].id)}
+ const owned=TOPS.filter(t=>ownsTop(t.id));
+ if(sel.options.length!==owned.length){const previous=sel.value;sel.innerHTML=owned.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=owned.some(t=>t.id===previous)?previous:(ownsTop(selected)?selected:'inferno')}
  const target=sel.value||selected;
  $('#shopCoins').textContent=save.coins;
  const claimed=save.dailyClaim===new Date().toISOString().slice(0,10);
  $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY':'CLAIM +50';
  $$('[data-shop-tab]').forEach(b=>b.classList.toggle('active',b.dataset.shopTab===activeShopTab));
  let cards=[];
+ if(activeShopTab==='beyblades')cards=TOPS.filter(t=>t.id!=='inferno').map(t=>{const owned=ownsTop(t.id);return '<article class="shop-card"><div class="shop-icon">✦</div><div class="shop-copy"><strong>'+t.name+'</strong><p>'+t.tier+' · '+t.type+' · '+t.special+'</p><small>ATK '+t.atk+' / DEF '+t.def+' / STA '+t.sta+' / SPD '+t.speed+'</small></div><button class="shop-buy" '+(owned?'disabled':'data-buy-top="'+t.id+'"')+'>'+(owned?'OWNED':'◆ '+t.price)+'</button></article>'});
  if(activeShopTab==='upgrades')cards=SHOP_ITEMS.map(it=>{const level=upgradeLevel(target,it.id),maxed=level>=3,nextCost=it.costs[level],nextBonus=it.bonuses[level],total=it.bonuses.slice(0,level).reduce((a,n)=>a+n,0);return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p><div class="upgrade-levels">'+[1,2,3].map(n=>'<i class="'+(n<=level?'filled':'')+'"></i>').join('')+'</div><small>LEVEL '+level+'/3 · '+(maxed?'MAX · +'+total+' '+it.stat:'NEXT +'+nextBonus+' '+it.stat+' · '+nextCost+' COINS')+'</small></div><button class="shop-buy" data-buy-upgrade="'+it.id+'" '+(maxed?'disabled':'')+'>'+(maxed?'MAXED':'UPGRADE · ◆ '+nextCost)+'</button></article>'});
  if(activeShopTab==='skins')cards=SHOP_SKINS.map(it=>{const owned=hasItem('skins',it.id),equipped=save.equippedSkin?.[target]===it.id;return '<article class="shop-card"><div class="shop-icon">✺</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' · '+top(target).name+'</p><small>UNLOCKS FOR ALL 8 BEYBLADES</small></div><button class="shop-buy" '+(owned?'data-equip-skin="'+it.id+'"':'data-buy-skin="'+it.id+'"')+' '+(equipped?'disabled':'')+'>'+(equipped?'EQUIPPED':owned?'EQUIP':'◆ '+it.cost)+'</button></article>'});
  if(activeShopTab==='parts')cards=SHOP_PARTS.map(it=>{const owned=hasItem('parts',it.id),equipped=(save.equippedParts?.[target]||[]).includes(it.id);return '<article class="shop-card"><div class="shop-icon">⚙</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.slot+' · '+it.desc+'</p><small>'+(equipped?'EQUIPPED ON '+top(target).name:'EQUIP PER BEYBLADE')+'</small></div><button class="shop-buy" '+(owned?'data-equip-part="'+it.id+'"':'data-buy-part="'+it.id+'"')+' '+(equipped?'disabled':'')+'>'+(equipped?'EQUIPPED':owned?'EQUIP':'◆ '+it.cost)+'</button></article>'});
@@ -62,7 +66,7 @@ function renderShop(){
 }
 function buyShopItem(group,id,discount=1){const item=(group==='skins'?SHOP_SKINS:SHOP_PARTS).find(x=>x.id===id);if(!item||hasItem(group,id))return;const cost=Math.floor(item.cost*discount);if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins.','error');return}save.coins-=cost;save.inventory=save.inventory||{skins:[],parts:[]};save.inventory[group]=save.inventory[group]||[];save.inventory[group].push(id);persist();renderShop();shopMessage(item.name+' unlocked!','success')}
 function buyUpgrade(id){const item=SHOP_ITEMS.find(x=>x.id===id),target=$('#shopTop').value;if(!item)return;const level=upgradeLevel(target,id);if(level>=3)return;const cost=item.costs[level],nextLevel=level+1;if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins for Level '+nextLevel+'.','error');return}save.coins-=cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=nextLevel;persist();renderShop();shopMessage(item.name+' upgraded to Level '+nextLevel+' for '+top(target).name+'!','success')}
-$('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy-upgrade],[data-buy-skin],[data-buy-part],[data-buy-feature],[data-equip-skin],[data-equip-part]');if(!b||b.disabled)return;if(b.dataset.buyUpgrade)buyUpgrade(b.dataset.buyUpgrade);if(b.dataset.buySkin)buyShopItem('skins',b.dataset.buySkin);if(b.dataset.buyPart)buyShopItem('parts',b.dataset.buyPart);if(b.dataset.buyFeature){const [group,id]=b.dataset.buyFeature.split(':');buyShopItem(group,id,.8)}if(b.dataset.equipSkin){save.equippedSkin=save.equippedSkin||{};save.equippedSkin[$('#shopTop').value]=b.dataset.equipSkin;persist();renderShop();shopMessage('Skin equipped on '+top($('#shopTop').value).name+'.','success')}if(b.dataset.equipPart){const target=$('#shopTop').value,part=SHOP_PARTS.find(x=>x.id===b.dataset.equipPart);save.equippedParts=save.equippedParts||{};save.equippedParts[target]=(save.equippedParts[target]||[]).filter(id=>SHOP_PARTS.find(x=>x.id===id)?.slot!==part.slot);save.equippedParts[target].push(part.id);persist();renderShop();shopMessage(part.name+' equipped on '+top(target).name+'.','success')}});
+$('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy-top],[data-buy-upgrade],[data-buy-skin],[data-buy-part],[data-buy-feature],[data-equip-skin],[data-equip-part]');if(!b||b.disabled)return;if(b.dataset.buyTop)buyTop(b.dataset.buyTop);if(b.dataset.buyUpgrade)buyUpgrade(b.dataset.buyUpgrade);if(b.dataset.buySkin)buyShopItem('skins',b.dataset.buySkin);if(b.dataset.buyPart)buyShopItem('parts',b.dataset.buyPart);if(b.dataset.buyFeature){const [group,id]=b.dataset.buyFeature.split(':');buyShopItem(group,id,.8)}if(b.dataset.equipSkin){save.equippedSkin=save.equippedSkin||{};save.equippedSkin[$('#shopTop').value]=b.dataset.equipSkin;persist();renderShop();shopMessage('Skin equipped on '+top($('#shopTop').value).name+'.','success')}if(b.dataset.equipPart){const target=$('#shopTop').value,part=SHOP_PARTS.find(x=>x.id===b.dataset.equipPart);save.equippedParts=save.equippedParts||{};save.equippedParts[target]=(save.equippedParts[target]||[]).filter(id=>SHOP_PARTS.find(x=>x.id===id)?.slot!==part.slot);save.equippedParts[target].push(part.id);persist();renderShop();shopMessage(part.name+' equipped on '+top(target).name+'.','success')}});
 $$('[data-shop-tab]').forEach(b=>b.addEventListener('click',()=>{activeShopTab=b.dataset.shopTab;renderShop()}));
 $('#shopTop').addEventListener('change',renderShop);
 $('#claimDaily').onclick=()=>{const today=new Date().toISOString().slice(0,10);if(save.dailyClaim===today){shopMessage('Daily supply already claimed today.','info');return}save.dailyClaim=today;save.coins+=50;persist();renderShop();shopMessage('+50 coins added to your wallet!','success')};
