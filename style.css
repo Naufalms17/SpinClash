@@ -54,3 +54,15 @@
  .topbar{height:54px;padding:0 12px}
  .profileline span{padding:6px 6px;font-size:7px}
 }
+
+/* Unique dimensional silhouettes in collection and selection cards */
+.sprite{position:relative;isolation:isolate;transform:perspective(90px) rotateX(18deg);border:3px solid #dbe9f5;box-shadow:0 5px 0 #07101d,0 8px 12px #0008,0 0 15px var(--c)}
+.sprite:after{content:'';position:absolute;inset:18%;border-radius:50%;border:2px solid #f4fbff;box-shadow:inset 0 0 8px #fff8}
+.sprite-inferno{clip-path:polygon(50% 0,65% 22%,95% 12%,83% 43%,100% 62%,68% 68%,58% 100%,39% 76%,7% 91%,20% 56%,0 35%,35% 32%)}
+.sprite-thunder{clip-path:polygon(50% 0,63% 17%,88% 8%,84% 34%,100% 50%,82% 67%,90% 93%,61% 83%,50% 100%,35% 82%,8% 92%,17% 64%,0 50%,18% 34%,10% 8%,39% 17%)}
+.sprite-shadow{clip-path:polygon(50% 0,68% 29%,100% 23%,76% 52%,91% 88%,53% 72%,20% 100%,28% 62%,0 39%,39% 35%)}
+.sprite-iron{clip-path:polygon(50% 0,88% 15%,100% 50%,84% 85%,50% 100%,16% 85%,0 50%,12% 15%)}
+.sprite-aqua{clip-path:polygon(50% 0,72% 25%,100% 42%,77% 59%,65% 94%,42% 72%,9% 80%,24% 49%,7% 19%,42% 29%)}
+.sprite-solar{clip-path:polygon(50% 0,61% 21%,83% 8%,80% 33%,100% 50%,77% 64%,88% 91%,59% 81%,50% 100%,38% 79%,11% 92%,20% 65%,0 50%,22% 36%,12% 9%,41% 20%)}
+.sprite-cyclone{clip-path:polygon(50% 0,75% 21%,100% 27%,79% 49%,91% 83%,59% 72%,37% 100%,33% 67%,0 54%,28% 39%,20% 8%)}
+.sprite-frost{clip-path:polygon(50% 0,66% 25%,94% 13%,84% 45%,100% 63%,68% 68%,58% 100%,40% 75%,7% 91%,20% 56%,0 35%,35% 31%)}
