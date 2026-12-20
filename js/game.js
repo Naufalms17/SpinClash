@@ -15,7 +15,7 @@ const ARENAS={classic:{bg:0x101a30,floor:0x26334a,rail:0x9aabc9,accent:0x55f4e7}
 const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',mastery:{},history:[],settings:{shake:true,particles:true,music:35,sfx:70},build:null,achievements:[]};
 let save=loadSave(),selected=save.selected,mode='ai',game=null,scene=null,match=null,chosenArena='classic',lastResult=null;
 function loadSave(){try{const v=JSON.parse(localStorage.getItem('pixelBeybladeSave'));return v&&v.version===2?{...structuredClone(DEFAULT),...v}:structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)}}
-function persist(){localStorage.setItem('pixelBeybladeSave',JSON.stringify(save));$('#level').textContent='LV '+save.level;$('#rank').textContent=rankName();$('#coins').textContent='◆ '+save.coins}
+function persist(){localStorage.setItem('pixelBeybladeSave',JSON.stringify(save));$('#level').textContent='LV '+save.level;$('#rank').textContent=rankName();$('#coins').textContent='◆ '+save.coins;if($('#homePlayer'))$('#homePlayer').textContent=save.name}
 function rankName(){return save.rankPoints>=1800?'MASTER':save.rankPoints>=1300?'DIAMOND':save.rankPoints>=900?'PLATINUM':save.rankPoints>=550?'GOLD':save.rankPoints>=250?'SILVER':'BRONZE'}
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));if(id==='collection')renderCollection();if(id==='profile')renderProfile();if(id==='history')renderHistory();if(id==='battleSetup')renderTopSelect();if(id==='builder')renderBuilder()}
 function top(id){return TOPS.find(t=>t.id===id)||TOPS[0]}
