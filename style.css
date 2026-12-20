@@ -188,3 +188,7 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 
 #battle .edit-hud-control{position:absolute;z-index:8;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:38px;height:38px;font-size:17px;color:#bce9f5;background:#0a1729c9;border:1px solid #9cb7d477;backdrop-filter:blur(8px)}
 #battle .edit-hud-control:active{color:var(--cyan);box-shadow:0 0 18px #43e8e088}
+
+/* Action controls use viewport coordinates so every HUD item can be freely repositioned. */
+#battle .action-cluster{display:contents}
+#battle .action-cluster .action-control{position:fixed}
