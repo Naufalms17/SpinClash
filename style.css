@@ -244,3 +244,11 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .shop-buy:not(:disabled){cursor:pointer;transition:filter .15s,transform .15s,box-shadow .15s}
 .shop-buy:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 5px 16px #ff9b4540}
 .shop-buy:disabled{cursor:not-allowed}
+
+
+/* Multi-tier upgrade progress */
+.upgrade-levels{display:flex;gap:4px;margin:7px 0 5px;max-width:100px}
+.upgrade-levels i{display:block;width:22px;height:5px;border-radius:5px;background:#263b55;border:1px solid #45617c}
+.upgrade-levels i.filled{background:linear-gradient(90deg,#4ce5df,#8bfff0);border-color:#8bfff0;box-shadow:0 0 8px #43e8e066}
+.shop-copy small{display:block;line-height:1.5}
+.shop-card:has(.shop-buy:disabled) .shop-icon{border-color:#d6b56a88;color:#ffd477}
