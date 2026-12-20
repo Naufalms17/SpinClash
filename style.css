@@ -252,3 +252,8 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .upgrade-levels i.filled{background:linear-gradient(90deg,#4ce5df,#8bfff0);border-color:#8bfff0;box-shadow:0 0 8px #43e8e066}
 .shop-copy small{display:block;line-height:1.5}
 .shop-card:has(.shop-buy:disabled) .shop-icon{border-color:#d6b56a88;color:#ffd477}
+
+/* Expanded shop categories */
+.shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 10px;margin:2px 0 12px;scrollbar-width:thin}
+.shop-tab{flex:0 0 auto;padding:10px 13px;border:1px solid #294764;border-radius:8px;background:#0d1b2d;color:#9fb8d2;font:800 9px var(--display);letter-spacing:.8px}
+.shop-tab.active{color:#aaf8f1;border-color:#55eaff;background:linear-gradient(110deg,#123c50,#10263c);box-shadow:0 0 14px #43e8e022}
