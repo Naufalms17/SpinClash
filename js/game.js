@@ -39,7 +39,54 @@ function boundary(a,b,dt){for(let f of [a,b]){let dx=f.x-480,dy=f.y-270,d=Math.h
 function drain(b,dt){let base=(.025+(100-b.sta)*.0007)*(b.guard?1.25:1);b.spin=Math.max(0,b.spin-base*dt*5);b.stamina=Math.max(0,b.stamina-(.018+(100-b.def)*.00035)*dt*3);if(b.spin<30){b.vx*=.996;b.vy*=.996}}
 function spawnParticle(x,y,color){if(!save.settings.particles)return;let a=Math.random()*Math.PI*2,s=30+Math.random()*190;scene.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.35,color})}
 function renderArena(g,s){g.clear();let ar=ARENAS[chosenArena];g.fillStyle(ar.bg,1);g.fillRect(0,0,960,540);g.fillStyle(0x0a1020,1);g.fillEllipse(480,293,890,435);g.fillStyle(0x536481,1);g.fillEllipse(480,270,860,415);g.lineStyle(15,ar.rail,1);g.strokeEllipse(480,264,850,405);g.lineStyle(5,ar.accent,.65);g.strokeEllipse(480,270,680,325);g.fillStyle(ar.floor,1);g.fillEllipse(480,270,820,390);g.lineStyle(2,0xffffff,.08);for(let y=95;y<470;y+=35){g.beginPath();g.moveTo(85,y);g.lineTo(875,y);g.strokePath()}for(let x=100;x<900;x+=38){g.beginPath();g.moveTo(x,85);g.lineTo(x,455);g.strokePath()}g.lineStyle(4,ar.accent,.7);g.strokeEllipse(480,270,340,165);g.lineStyle(3,0xffffff,.2);g.strokeEllipse(480,270,170,80);let ordered=[match.A,match.B].sort((a,b)=>a.y-b.y);for(let f of ordered)drawBey(g,f);for(let p of s.particles){p.x+=p.vx/60;p.y+=p.vy/60;p.life-=1/60;g.fillStyle(p.color,Math.max(0,p.life*2));g.fillRect(p.x,p.y,5,5)}s.particles=s.particles.filter(p=>p.life>0)}
-function drawBey(g,b){let x=480+(b.x-480)*1.35,y=270+(b.y-270)*.88,scale=.84+b.y/270*.2,r=31*scale;g.fillStyle(0x030713,.45);g.fillEllipse(x+4,y+11,r*2.4,r*.85);g.fillStyle(0xb9c8dc,1);g.fillCircle(x,y,r);g.fillStyle(b.color,1);for(let i=0;i<12;i++){let a=b.angle+i*Math.PI/6,rr=i%2?r*.65:r*.96;g.fillTriangle(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.72,x+Math.cos(a+.22)*r*.5,y+Math.sin(a+.22)*r*.35,x+Math.cos(a-.22)*r*.5,y+Math.sin(a-.22)*r*.35)}g.lineStyle(3,0xf7e7b6,1);g.strokeCircle(x,y,r*.72);g.fillStyle(0x15223a,1);g.fillCircle(x,y,r*.42);g.fillStyle(0xffedb0,1);g.fillCircle(x,y,r*.16);g.lineStyle(3,b.color,.5);g.strokeCircle(x,y,r*1.22)}
+function drawBey(g,b){
+ const x=480+(b.x-480)*1.35,y=270+(b.y-270)*.88,depth=10,scale=.84+b.y/270*.2,r=31*scale;
+ const configs={
+ inferno:{lobes:6,inner:.55,outer:1.02,shape:'blade',accent:0xffd078},
+ thunder:{lobes:8,inner:.62,outer:1.08,shape:'claw',accent:0xfff18a},
+ shadow:{lobes:5,inner:.48,outer:1.0,shape:'star',accent:0xd8baff},
+ iron:{lobes:8,inner:.76,outer:.98,shape:'shield',accent:0xc7f5ff},
+ aqua:{lobes:3,inner:.48,outer:1.05,shape:'wave',accent:0x9affed},
+ solar:{lobes:7,inner:.6,outer:1.12,shape:'sun',accent:0xffe0a0},
+ cyclone:{lobes:4,inner:.42,outer:1.12,shape:'hook',accent:0xd8ff9c},
+ frost:{lobes:6,inner:.66,outer:1.04,shape:'crystal',accent:0xe2f4ff}
+ };
+ const cfg=configs[b.id]||configs.inferno,angle=b.angle;
+ const points=[];
+ for(let i=0;i<cfg.lobes*2;i++){
+  const t=angle+i*Math.PI/cfg.lobes;
+  let radius=(i%2?cfg.inner:cfg.outer)*r;
+  if(cfg.shape==='hook'&&i%4===0)radius*=1.16;
+  if(cfg.shape==='shield'&&i%2)radius*=1.08;
+  if(cfg.shape==='crystal')radius*=i%2?.94:1.05;
+  points.push(new Phaser.Geom.Point(x+Math.cos(t)*radius,y+Math.sin(t)*radius*.68));
+ }
+ const shifted=points.map(p=>new Phaser.Geom.Point(p.x,p.y+depth));
+ // Cast shadow and visible metal sidewall create the 2.5D thickness.
+ g.fillStyle(0x020711,.55);g.fillEllipse(x+5,y+depth+10,r*2.5,r*1.08);
+ g.fillStyle(0x101a2c,1);g.fillPoints(shifted,true,true);
+ g.fillStyle(0x8297b3,1);g.fillPoints(points,true,true);
+ g.lineStyle(3,0xdcecff,1);g.strokePoints(points,true);
+ // Layered top plate with bevel highlights.
+ const inner=points.map(p=>new Phaser.Geom.Point(x+(p.x-x)*.78,y+(p.y-y)*.78));
+ g.fillStyle(b.color,1);g.fillPoints(inner,true,true);
+ g.lineStyle(2,cfg.accent,1);g.strokePoints(inner,true);
+ // Individual radial attack blades make each top silhouette distinct.
+ for(let i=0;i<cfg.lobes;i++){
+  const t=angle+i*Math.PI*2/cfg.lobes,ca=Math.cos(t),sa=Math.sin(t);
+  const tip=new Phaser.Geom.Point(x+ca*r*.94,y+sa*r*.62);
+  const left=new Phaser.Geom.Point(x+Math.cos(t+.24)*r*.42,y+Math.sin(t+.24)*r*.29);
+  const right=new Phaser.Geom.Point(x+Math.cos(t-.24)*r*.42,y+Math.sin(t-.24)*r*.29);
+  g.fillStyle(i%2?cfg.accent:0xf4f7ff,.95);g.fillTriangle(tip.x,tip.y,left.x,left.y,right.x,right.y);
+  g.lineStyle(1,0x14243a,.8);g.strokeTriangle(tip.x,tip.y,left.x,left.y,right.x,right.y);
+ }
+ g.fillStyle(0x0b1830,1);g.fillEllipse(x,y,r*.58,r*.40);
+ g.lineStyle(3,cfg.accent,1);g.strokeEllipse(x,y,r*.58,r*.40);
+ g.fillStyle(0xf5fbff,1);g.fillEllipse(x,y-1,r*.30,r*.21);
+ g.fillStyle(b.color,1);g.fillEllipse(x,y-2,r*.20,r*.14);
+ g.lineStyle(2,0xffffff,.6);g.strokeEllipse(x-2,y-3,r*.62,r*.38);
+ if(b.guard){g.lineStyle(3,0x6cecff,.85);g.strokeEllipse(x,y,r*1.3,r*.88)}
+}
 function snapshot(){return {t:match.time,a:{x:match.A.x,y:match.A.y,spin:match.A.spin},b:{x:match.B.x,y:match.B.y,spin:match.B.spin}}}
 function finish(winner,reason){if(match.ended)return;match.ended=true;let won=winner==='PLAYER';if(won){save.wins++;save.coins+=35;save.xp+=80;save.rankPoints=Math.min(2200,save.rankPoints+22)}else{save.losses++;save.coins+=10;save.xp+=25;save.rankPoints=Math.max(0,save.rankPoints-8)}let t=top(selected);save.mastery[selected]=(save.mastery[selected]||0)+1;save.level=Math.floor(save.xp/250)+1;let h={result:won?'WIN':'LOSS',top:t.name,opponent:match.B.name,duration:Math.round(match.time),date:new Date().toLocaleDateString(),arena:chosenArena,collisions:match.collisions,mode};save.history.unshift(h);save.history=save.history.slice(0,50);persist();lastResult=won;$('#resultTitle').textContent=won?'VICTORY!':'DEFEAT';$('#resultText').textContent=reason+' · '+h.duration+'s · '+match.collisions+' clashes';$('#rewardText').textContent=won?'+35 COINS · +80 XP · RANK +22':'+10 COINS · +25 XP';game?.destroy(true);game=null;show('result')}
 function togglePause(){if(!match||match.ended)return;match.paused=!match.paused;$('#pause').textContent=match.paused?'▶ RESUME':'Ⅱ PAUSE';if(match.paused)scene.scene.pause();else scene.scene.resume()}
