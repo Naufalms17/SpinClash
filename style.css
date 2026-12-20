@@ -78,3 +78,17 @@ body:has(#home.active) #app{max-width:none;width:100%;min-height:100vh;padding:0
  body:has(#home.active) #app{padding:0 12px}
  #home.active .clean-home{min-height:100svh;padding:18px 8px 22px}
 }
+
+
+/* Minimal home menu spacing */
+#home.active .clean-home{gap:0}
+#home.active .clean-brand h1{margin:0;font-size:clamp(30px,6vw,42px);letter-spacing:1px}
+#home.active .clean-showcase{height:clamp(175px,29vh,235px);margin:4px 0 16px}
+#home.active .clean-menu{width:min(100%,340px);gap:8px}
+#home.active .clean-menu-btn{min-height:48px;border-radius:5px;font-size:10px;letter-spacing:1.4px}
+@media(max-width:650px){
+ #home.active .clean-home{justify-content:center}
+ #home.active .clean-showcase{height:clamp(155px,25vh,205px);margin:2px 0 14px}
+ #home.active .clean-menu{width:min(100%,330px);gap:8px}
+ #home.active .clean-menu-btn{min-height:46px}
+}
