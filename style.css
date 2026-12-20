@@ -92,3 +92,22 @@ body:has(#home.active) #app{max-width:none;width:100%;min-height:100vh;padding:0
  #home.active .clean-menu{width:min(100%,330px);gap:8px}
  #home.active .clean-menu-btn{min-height:46px}
 }
+
+/* Final minimal menu pass */
+#home.active .clean-home{width:min(100%,430px);padding:clamp(18px,5vh,42px) 18px;justify-content:center}
+#home.active .clean-brand h1{font-size:clamp(27px,5vw,36px);letter-spacing:2px}
+#home.active .clean-showcase{height:clamp(145px,24vh,205px);margin:0 0 18px}
+#home.active .clean-ring{opacity:.65}
+#home.active .clean-menu{width:min(100%,310px);gap:9px}
+#home.active .clean-menu-btn{min-height:47px;padding:0 15px;font-size:10px;letter-spacing:1.5px;box-shadow:none}
+#home.active .clean-menu-btn:not(.play-btn){background:#101d30;border-color:#263b55}
+#home.active .clean-menu-btn>span{font-size:16px}
+#home.active .clean-menu-btn.play-btn{box-shadow:0 3px 0 #a64b38}
+#home.active .clean-settings{align-self:center;margin-top:5px;width:38px;height:34px;padding:0;border:0;background:transparent;color:#7188a5;font-size:17px;box-shadow:none}
+#home.active .clean-settings:hover{color:var(--cyan);transform:none}
+@media(max-width:650px){
+ #home.active .clean-home{padding:14px 10px 20px}
+ #home.active .clean-showcase{height:clamp(135px,21vh,180px);margin-bottom:15px}
+ #home.active .clean-menu{width:min(100%,300px);gap:8px}
+ #home.active .clean-menu-btn{min-height:45px}
+}
