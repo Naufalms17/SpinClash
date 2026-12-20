@@ -130,8 +130,50 @@ $('#claimDaily').onclick=()=>{const today=new Date().toISOString().slice(0,10);i
 
 function renderProfile(){$('#playerName').value=save.name;let total=save.wins+save.losses,wr=total?Math.round(save.wins/total*100):0;$('#profileStats').innerHTML=[['LEVEL',save.level],['WINS',save.wins],['LOSSES',save.losses],['WIN RATE',wr+'%'],['RANK',rankName()],['RANK PTS',save.rankPoints],['COINS',save.coins],['XP',save.xp],['COLLECTION','8 / 8']].map(x=>'<div class="stat"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')}
 function renderHistory(){$('#historyList').innerHTML=save.history.length?save.history.map(h=>'<p><b>'+h.result+'</b> · '+h.top+' vs '+h.opponent+' · '+h.duration+'s · '+h.date+'</p>').join(''):'<p>No battles recorded yet. Your future matches will appear here.</p>'}
-function renderBuilder(){$('#buildBase').innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');if(save.build){$('#buildName').value=save.build.name;$('#buildBase').value=save.build.base;$('#ring').value=save.build.ring;$('#weight').value=save.build.weight;$('#tip').value=save.build.tip}updateBuildStats()}
-function updateBuildStats(){let t=top($('#buildBase').value),a=t.atk,d=t.def,s=t.sta;if($('#ring').value==='aggressive')a+=12,d-=5;if($('#ring').value==='guard')d+=12,a-=6;if($('#weight').value==='heavy')d+=10,s-=5;if($('#weight').value==='light')s+=7,d-=5;if($('#tip').value==='rush')a+=5,s-=5;if($('#tip').value==='hold')d+=5,s+=5;$('#buildStats').textContent='PREVIEW · ATK '+a+' / DEF '+d+' / STA '+s+' · These parts modify battle stats.'}
+function ownedPartsBySlot(slot){return SHOP_PARTS.filter(p=>p.slot===slot&&hasItem('parts',p.id))}
+function equippedForDraft(slot){const id=$('#equip'+slot[0]+slot.slice(1))?.value||'';return SHOP_PARTS.find(p=>p.id===id&&p.slot===slot)||null}
+function renderBuilder(){
+ const ownedTops=TOPS.filter(t=>ownsTop(t.id));
+ $('#buildBase').innerHTML=ownedTops.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
+ const target=ownsTop(selected)?selected:'inferno';
+ $('#buildBase').value=target;
+ const fill=(id,slot,current)=>{const items=ownedPartsBySlot(slot);$('#'+id).innerHTML='<option value="">— NONE —</option>'+items.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');$('#'+id).value=items.some(p=>p.id===current)?current:''};
+ const equipped=save.equippedParts?.[target]||[];
+ for(const slot of ['BLADE','RATCHET','BIT']){const current=equipped.find(id=>SHOP_PARTS.find(p=>p.id===id)?.slot===slot)||'';fill('equip'+slot[0]+slot.slice(1).toLowerCase(),slot,current)}
+ const skins=SHOP_SKINS.filter(s=>hasItem('skins',s.id));
+ $('#equipSkin').innerHTML='<option value="">— DEFAULT COLOR —</option>'+skins.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
+ $('#equipSkin').value=skins.some(s=>s.id===save.equippedSkin?.[target])?save.equippedSkin[target]:'';
+ $('#builderTopName').textContent=top(target).name;
+ renderBuilderInventory();
+ updateBuildStats();
+}
+function renderBuilderInventory(){
+ const skins=SHOP_SKINS.filter(s=>hasItem('skins',s.id));
+ const parts=SHOP_PARTS.filter(p=>hasItem('parts',p.id));
+ $('#builderInventory').innerHTML='<div class="inventory-group"><b>SKINS · '+skins.length+'</b><p>'+(skins.length?skins.map(s=>s.name).join(' · '):'No skins owned yet')+'</p></div><div class="inventory-group"><b>PARTS · '+parts.length+'</b><p>'+(parts.length?parts.map(p=>p.name+' ('+p.slot+')').join(' · '):'No parts owned yet')+'</p></div>';
+}
+function updateBuildStats(){
+ const id=$('#buildBase').value||'inferno',t=top(id),current=save.equippedParts?.[id]||[];
+ const stats={atk:t.atk,def:t.def,sta:t.sta,speed:t.speed};
+ const addParts=(ids)=>ids.forEach(pid=>{const p=SHOP_PARTS.find(x=>x.id===pid);if(p)Object.keys(p.stats).forEach(k=>stats[k]+=p.stats[k])});
+ addParts(current);
+ const before={...stats},draft=['Blade','Ratchet','Bit'].map(s=>$('#equip'+s)?.value).filter(Boolean);
+ const base={atk:t.atk,def:t.def,sta:t.sta,speed:t.speed};
+ for(const item of SHOP_ITEMS){const lv=upgradeLevel(id,item.id),bonus=item.bonuses.slice(0,lv).reduce((a,n)=>a+n,0);if(item.stat==='ATK')base.atk+=bonus;if(item.stat==='DEF')base.def+=bonus;if(item.stat==='STA')base.sta+=bonus}
+ const preview={...base};draft.forEach(pid=>{const p=SHOP_PARTS.find(x=>x.id===pid);if(p)Object.keys(p.stats).forEach(k=>preview[k]+=p.stats[k])});
+ $('#builderStats').innerHTML='<div class="builder-stat-head"><b>STAT PREVIEW</b><small>BASE → NEW LOADOUT</small></div>'+[['ATK','atk'],['DEF','def'],['STA','sta'],['SPD','speed']].map(([label,key])=>'<div class="builder-stat-row"><span>'+label+'</span><b>'+base[key]+'</b><i>→</i><strong>'+preview[key]+'</strong><small>'+(preview[key]-base[key]>=0?'+':'')+(preview[key]-base[key])+'</small></div>').join('');
+}
+function saveBuilderLoadout(){
+ const id=$('#buildBase').value,parts=['Blade','Ratchet','Bit'].map(s=>$('#equip'+s).value).filter(Boolean);
+ save.equippedParts=save.equippedParts||{};
+ save.equippedParts[id]=parts;
+ save.equippedSkin=save.equippedSkin||{};
+ if($('#equipSkin').value)save.equippedSkin[id]=$('#equipSkin').value;else delete save.equippedSkin[id];
+ save.selected=id;selected=id;persist();
+ $('#builderMessage').textContent='LOADOUT SAVED · '+top(id).name+' is ready for Battle Setup.';
+ $('#builderMessage').classList.add('show');$('#builderMessage').dataset.tone='success';
+ renderBuilderInventory();renderTopSelect();
+}
 function fighter(id,x,y,player){let t=top(id),build=player?save.build:null,atk=t.atk,def=t.def,sta=t.sta,speed=t.speed,mods=save.upgrades?.[id]||{};for(const item of SHOP_ITEMS){const level=upgradeLevel(id,item.id),bonus=item.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);if(item.stat==='ATK')atk+=bonus;if(item.stat==='DEF')def+=bonus;if(item.stat==='STA')sta+=bonus;}const equipped=save.equippedParts?.[id]||[];for(const partId of equipped){const part=SHOP_PARTS.find(p=>p.id===partId);if(part){atk+=part.stats.atk||0;def+=part.stats.def||0;sta+=part.stats.sta||0;speed+=part.stats.speed||0;}}if(build&&build.base===id){if(build.ring==='aggressive'){atk+=12;def-=5}if(build.ring==='guard'){def+=12;atk-=6}if(build.weight==='heavy'){def+=10;sta-=5}if(build.weight==='light'){sta+=7;def-=5}if(build.tip==='rush'){atk+=5;sta-=5}if(build.tip==='hold'){def+=5;sta+=5}}const skinId=save.equippedSkin?.[id],skin=SHOP_SKINS.find(s=>s.id===skinId);return {id,name:t.name,color:skin?.colors?.[id]||t.color,x,y,vx:0,vy:0,angle:0,spin:100,stamina:100,atk,def,sta,speed,weight:t.weight,player,guard:false,cool:0,burst:0,orbit:Math.random()*6.28}}
 function randOther(id){let arr=TOPS.filter(t=>t.id!==id);return arr[Math.floor(Math.random()*arr.length)].id}
 function bootBattle(){mode=$('#mode').value;chosenArena=$('#arena').value;tournamentMatch=null;startBattle(randOther(selected),{difficulty:$('#difficulty').value,style:$('#personality').value})}
@@ -204,8 +246,10 @@ function requestLandscape(){try{if(screen.orientation?.lock)screen.orientation.l
 function requestFullscreen(){const root=document.documentElement;try{if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{})}catch(e){}requestLandscape()}
 $('#pause').onclick=()=>{if(hudEdit)return;togglePause()};$('#editHud').onclick=openHudEditor;$('#rematch').onclick=()=>{requestLandscape();if(tournamentMatch){const tm={...tournamentMatch},p=tournamentState();if(lastResult){if(tm.boss&&p.tier>=TOURNAMENT_TIERS.length){show('tournament');return}launchTournament(tm.boss?false:p.stage>=TOURNAMENT_TIERS[p.tier].stages.length)}else launchTournament(tm.boss)}else show('battleSetup')};
 $('#saveName').onclick=()=>{save.name=$('#playerName').value.trim().slice(0,18)||'PLAYER ONE';persist();renderProfile()};
-$('#saveBuild').onclick=()=>{save.build={name:$('#buildName').value.trim().slice(0,20)||'Custom Top',base:$('#buildBase').value,ring:$('#ring').value,weight:$('#weight').value,tip:$('#tip').value};persist();$('#buildStats').textContent='BUILD SAVED. Your selected base top will use these stat changes in battle.'};
-['buildBase','ring','weight','tip'].forEach(id=>$('#'+id).addEventListener('change',updateBuildStats));
+$('#saveBuild').onclick=saveBuilderLoadout;
+$('#resetBuild').onclick=()=>{const id=$('#buildBase').value;save.equippedParts=save.equippedParts||{};save.equippedParts[id]=[];save.equippedSkin=save.equippedSkin||{};delete save.equippedSkin[id];renderBuilder();$('#builderMessage').textContent='LOADOUT RESET TO DEFAULT.';$('#builderMessage').classList.add('show')};
+$('#buildBase').addEventListener('change',()=>{selected=$('#buildBase').value;renderBuilder()});
+['equipBlade','equipRatchet','equipBit','equipSkin'].forEach(id=>$('#'+id).addEventListener('change',updateBuildStats));
 $('#pause').textContent='Ⅱ';
 
 // Touch controls and persistent HUD layout editor.
