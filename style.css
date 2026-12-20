@@ -235,3 +235,12 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .arcade-select-option.selected{background:linear-gradient(90deg,rgba(25,174,208,.25),rgba(45,91,160,.2));border-color:rgba(82,231,255,.58);color:#76efff;box-shadow:inset 3px 0 #55eaff}
 .arcade-select-option:disabled{opacity:.4;cursor:not-allowed}
 .arcade-select-options::-webkit-scrollbar{width:5px}.arcade-select-options::-webkit-scrollbar-thumb{background:#287c98;border-radius:8px}
+
+
+/* Shop action feedback */
+.shop-message{min-height:22px;margin:12px 2px 4px;padding:0;color:#9fb8d2;font:700 10px var(--display);letter-spacing:.04em;opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s}
+.shop-message.show{opacity:1;transform:translateY(0)}
+.shop-message[data-tone="success"]{color:#79f3c5}.shop-message[data-tone="error"]{color:#ff9b85}
+.shop-buy:not(:disabled){cursor:pointer;transition:filter .15s,transform .15s,box-shadow .15s}
+.shop-buy:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 5px 16px #ff9b4540}
+.shop-buy:disabled{cursor:not-allowed}
