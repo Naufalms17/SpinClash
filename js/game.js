@@ -12,7 +12,7 @@ const TOPS=[
 {id:'frost',name:'FROST REAPER',type:'DEFENSE',color:0x9bcaff,atk:68,def:92,sta:84,weight:90,speed:66,passive:'Guard efficiency',special:'Frost Impact'}
 ];
 const ARENAS={classic:{bg:0x101a30,floor:0x26334a,rail:0x9aabc9,accent:0x55f4e7},neon:{bg:0x100e2b,floor:0x26234c,rail:0x55f4e7,accent:0xff4fbd},volcano:{bg:0x26121c,floor:0x48202a,rail:0xff8050,accent:0xffc34f},ice:{bg:0x0c2034,floor:0x1e3d56,rail:0x9beaff,accent:0x5be4ff}};
-const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',mastery:{},upgrades:{},dailyClaim:'' ,history:[],settings:{shake:true,particles:true,music:35,sfx:70,hud:{}},build:null,achievements:[]};
+const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',mastery:{},upgrades:{},inventory:{skins:[],parts:[]},equippedSkin:{},equippedParts:{},dailyClaim:'' ,history:[],settings:{shake:true,particles:true,music:35,sfx:70,hud:{}},build:null,achievements:[]};
 let save=loadSave(),selected=save.selected,mode='ai',game=null,scene=null,match=null,chosenArena='classic',lastResult=null;
 const touchInput={x:0,y:0,guard:false,attack:false,special:false};let selectedHud=null,hudEdit=false,pendingHudEdit=false;const HUD_IDS=['virtual-joystick','pause','guard','attack','special'];
 function loadSave(){try{const v=JSON.parse(localStorage.getItem('pixelBeybladeSave'));return v&&v.version===2?{...structuredClone(DEFAULT),...v,settings:{...structuredClone(DEFAULT.settings),...(v.settings||{}),hud:{...(v.settings?.hud||{})}}}:structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)}}
@@ -28,59 +28,50 @@ const SHOP_ITEMS=[
 {id:'defense',name:'GUARD CORE',icon:'◈',desc:'Increase defense power',stat:'DEF',bonuses:[8,12,16],costs:[90,160,260]},
 {id:'stamina',name:'SPIN CORE',icon:'✧',desc:'Increase stamina capacity',stat:'STA',bonuses:[8,12,16],costs:[90,160,260]}
 ];
+const SHOP_SKINS=[
+{id:'crimson',name:'CRIMSON NOVA',desc:'Hot red energy finish',cost:120,colors:{inferno:0xff536c,thunder:0xff7a55,shadow:0xd65b83,iron:0xd85b65,aqua:0xf05d7b,solar:0xff6948,cyclone:0xe95b49,frost:0xd95a7d}},
+{id:'glacier',name:'GLACIER',desc:'Cool icy blue finish',cost:120,colors:{inferno:0x72dfff,thunder:0x82eaff,shadow:0x8cbcff,iron:0x75e8ff,aqua:0x54dfff,solar:0x83dfff,cyclone:0x75d6ed,frost:0xc1f4ff}},
+{id:'toxic',name:'TOXIC CIRCUIT',desc:'Electric lime finish',cost:150,colors:{inferno:0xb4f45b,thunder:0xe4f45b,shadow:0xb2e86c,iron:0x9ee58b,aqua:0x65efb0,solar:0xd4ed61,cyclone:0x91f05b,frost:0xa7e88b}}
+];
+const SHOP_PARTS=[
+{id:'aero',name:'AERO DRIVE BIT',slot:'BIT',desc:'+8 speed, agile movement',cost:140,stats:{speed:8}},
+{id:'fortress',name:'FORTRESS RATCHET',slot:'RATCHET',desc:'+8 defense, -4 speed',cost:160,stats:{def:8,speed:-4}},
+{id:'impact',name:'IMPACT BLADE',slot:'BLADE',desc:'+8 attack, -4 stamina',cost:160,stats:{atk:8,sta:-4}},
+{id:'endurance',name:'ENDURANCE BIT',slot:'BIT',desc:'+10 stamina, -5 attack',cost:170,stats:{sta:10,atk:-5}}
+];
+let activeShopTab='upgrades';
 function upgradeLevel(target,id){const value=save.upgrades?.[target]?.[id];return value===true?1:Math.max(0,Math.min(3,Number(value)||0))}
 let shopMessageTimer=null;
-function shopMessage(message,tone='info'){
- const el=$('#shopMessage');if(!el)return;
- el.textContent=message;el.dataset.tone=tone;el.classList.add('show');
- clearTimeout(shopMessageTimer);shopMessageTimer=setTimeout(()=>el.classList.remove('show'),2600);
-}
+function shopMessage(message,tone='info'){const el=$('#shopMessage');if(!el)return;el.textContent=message;el.dataset.tone=tone;el.classList.add('show');clearTimeout(shopMessageTimer);shopMessageTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+function hasItem(group,id){return (save.inventory?.[group]||[]).includes(id)}
 function renderShop(){
  const sel=$('#shopTop');
- // Build the options once. Rebuilding them on every change reset the player's choice.
- if(sel.options.length!==TOPS.length){
-  const previous=sel.value;
-  sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
-  sel.value=TOPS.some(t=>t.id===previous)?previous:(TOPS.some(t=>t.id===selected)?selected:TOPS[0].id);
- }
+ if(sel.options.length!==TOPS.length){const previous=sel.value;sel.innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');sel.value=TOPS.some(t=>t.id===previous)?previous:(TOPS.some(t=>t.id===selected)?selected:TOPS[0].id)}
  const target=sel.value||selected;
  $('#shopCoins').textContent=save.coins;
  const claimed=save.dailyClaim===new Date().toISOString().slice(0,10);
  $('#claimDaily').disabled=claimed;$('#claimDaily').textContent=claimed?'CLAIMED TODAY':'CLAIM +50';
- $('#shopGrid').innerHTML=SHOP_ITEMS.map(it=>{
-  const level=upgradeLevel(target,it.id),maxed=level>=3,nextCost=it.costs[level],nextBonus=it.bonuses[level];
-  const totalBonus=it.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);
-  const progress='<div class="upgrade-levels">'+[1,2,3].map(n=>'<i class="'+(n<=level?'filled':'')+'"></i>').join('')+'</div>';
-  const levelText='LEVEL '+level+'/3';
-  const detail=maxed?'MAX LEVEL · +'+totalBonus+' '+it.stat:'NEXT: +'+nextBonus+' '+it.stat+' · '+nextCost+' COINS';
-  return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p>'+progress+'<small>'+levelText+' · '+detail+'</small></div><button class="shop-buy" data-buy="'+it.id+'" '+(maxed?'disabled':'')+'>'+(maxed?'MAXED':'UPGRADE '+(level+1)+' · ◆ '+nextCost)+'</button></article>';
- }).join('');
+ $$('[data-shop-tab]').forEach(b=>b.classList.toggle('active',b.dataset.shopTab===activeShopTab));
+ let cards=[];
+ if(activeShopTab==='upgrades')cards=SHOP_ITEMS.map(it=>{const level=upgradeLevel(target,it.id),maxed=level>=3,nextCost=it.costs[level],nextBonus=it.bonuses[level],total=it.bonuses.slice(0,level).reduce((a,n)=>a+n,0);return '<article class="shop-card"><div class="shop-icon">'+it.icon+'</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+' for '+top(target).name+'</p><div class="upgrade-levels">'+[1,2,3].map(n=>'<i class="'+(n<=level?'filled':'')+'"></i>').join('')+'</div><small>LEVEL '+level+'/3 · '+(maxed?'MAX · +'+total+' '+it.stat:'NEXT +'+nextBonus+' '+it.stat+' · '+nextCost+' COINS')+'</small></div><button class="shop-buy" data-buy-upgrade="'+it.id+'" '+(maxed?'disabled':'')+'>'+(maxed?'MAXED':'UPGRADE · ◆ '+nextCost)+'</button></article>'});
+ if(activeShopTab==='skins')cards=SHOP_SKINS.map(it=>{const owned=hasItem('skins',it.id);return '<article class="shop-card"><div class="shop-icon">✺</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.desc+'</p><small>UNLOCKS FOR ALL 8 BEYBLADES</small></div><button class="shop-buy" data-buy-skin="'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+it.cost)+'</button></article>'});
+ if(activeShopTab==='parts')cards=SHOP_PARTS.map(it=>{const owned=hasItem('parts',it.id);return '<article class="shop-card"><div class="shop-icon">⚙</div><div class="shop-copy"><strong>'+it.name+'</strong><p>'+it.slot+' · '+it.desc+'</p><small>BUY ONCE, EQUIP PER BEYBLADE</small></div><button class="shop-buy" data-buy-part="'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+it.cost)+'</button></article>'});
+ if(activeShopTab==='featured'){const day=Math.floor(Date.now()/86400000),skin=SHOP_SKINS[day%SHOP_SKINS.length],part=SHOP_PARTS[(day+1)%SHOP_PARTS.length];cards=[skin,part].map((it,i)=>{const group=i?'parts':'skins',owned=hasItem(group,it.id),cost=Math.floor(it.cost*.8);return '<article class="shop-card"><div class="shop-icon">★</div><div class="shop-copy"><strong>'+it.name+'</strong><p>DAILY FEATURE · '+it.desc+'</p><small>20% OFF · ROTATES DAILY</small></div><button class="shop-buy" data-buy-feature="'+group+':'+it.id+'" '+(owned?'disabled':'')+'>'+(owned?'OWNED':'◆ '+cost)+'</button></article>'})}
+ if(activeShopTab==='inventory'){const owned=[...SHOP_SKINS.filter(x=>hasItem('skins',x.id)).map(x=>({name:x.name,desc:'Cosmetic skin'})),...SHOP_PARTS.filter(x=>hasItem('parts',x.id)).map(x=>({name:x.name,desc:x.slot+' performance part'}))];cards=owned.map(x=>'<article class="shop-card"><div class="shop-icon">✓</div><div class="shop-copy"><strong>'+x.name+'</strong><p>'+x.desc+'</p><small>OWNED</small></div></article>');if(!cards.length)cards=['<article class="shop-card"><div class="shop-copy"><strong>INVENTORY EMPTY</strong><p>Purchased skins and parts will appear here.</p></div></article>']}
+ $('#shopGrid').innerHTML=cards.join('');
 }
-function buyUpgrade(id){
- const item=SHOP_ITEMS.find(x=>x.id===id),target=$('#shopTop').value;
- if(!item)return;
- const level=upgradeLevel(target,id);
- if(level>=3){shopMessage('This upgrade is already at MAX LEVEL.','info');return}
- const cost=item.costs[level],nextLevel=level+1;
- if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins for Level '+nextLevel+'.','error');return}
- save.coins-=cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=nextLevel;
- persist();renderShop();shopMessage(item.name+' upgraded to Level '+nextLevel+' for '+top(target).name+'!','success');
-}
-$('#shopGrid').addEventListener('click',e=>{
- const button=e.target.closest('[data-buy]');if(button&&!button.disabled)buyUpgrade(button.dataset.buy);
-});
+function buyShopItem(group,id,discount=1){const item=(group==='skins'?SHOP_SKINS:SHOP_PARTS).find(x=>x.id===id);if(!item||hasItem(group,id))return;const cost=Math.floor(item.cost*discount);if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins.','error');return}save.coins-=cost;save.inventory=save.inventory||{skins:[],parts:[]};save.inventory[group]=save.inventory[group]||[];save.inventory[group].push(id);persist();renderShop();shopMessage(item.name+' unlocked!','success')}
+function buyUpgrade(id){const item=SHOP_ITEMS.find(x=>x.id===id),target=$('#shopTop').value;if(!item)return;const level=upgradeLevel(target,id);if(level>=3)return;const cost=item.costs[level],nextLevel=level+1;if(save.coins<cost){shopMessage('Not enough coins. You need '+cost+' coins for Level '+nextLevel+'.','error');return}save.coins-=cost;save.upgrades=save.upgrades||{};save.upgrades[target]=save.upgrades[target]||{};save.upgrades[target][id]=nextLevel;persist();renderShop();shopMessage(item.name+' upgraded to Level '+nextLevel+' for '+top(target).name+'!','success')}
+$('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy-upgrade],[data-buy-skin],[data-buy-part],[data-buy-feature]');if(!b||b.disabled)return;if(b.dataset.buyUpgrade)buyUpgrade(b.dataset.buyUpgrade);if(b.dataset.buySkin)buyShopItem('skins',b.dataset.buySkin);if(b.dataset.buyPart)buyShopItem('parts',b.dataset.buyPart);if(b.dataset.buyFeature){const [group,id]=b.dataset.buyFeature.split(':');buyShopItem(group,id,.8)}});
+$$('[data-shop-tab]').forEach(b=>b.addEventListener('click',()=>{activeShopTab=b.dataset.shopTab;renderShop()}));
 $('#shopTop').addEventListener('change',renderShop);
-$('#claimDaily').onclick=()=>{
- const today=new Date().toISOString().slice(0,10);
- if(save.dailyClaim===today){shopMessage('Daily supply already claimed today.','info');return}
- save.dailyClaim=today;save.coins+=50;persist();renderShop();shopMessage('+50 coins added to your wallet!','success');
-};
+$('#claimDaily').onclick=()=>{const today=new Date().toISOString().slice(0,10);if(save.dailyClaim===today){shopMessage('Daily supply already claimed today.','info');return}save.dailyClaim=today;save.coins+=50;persist();renderShop();shopMessage('+50 coins added to your wallet!','success')};
 
 function renderProfile(){$('#playerName').value=save.name;let total=save.wins+save.losses,wr=total?Math.round(save.wins/total*100):0;$('#profileStats').innerHTML=[['LEVEL',save.level],['WINS',save.wins],['LOSSES',save.losses],['WIN RATE',wr+'%'],['RANK',rankName()],['RANK PTS',save.rankPoints],['COINS',save.coins],['XP',save.xp],['COLLECTION','8 / 8']].map(x=>'<div class="stat"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')}
 function renderHistory(){$('#historyList').innerHTML=save.history.length?save.history.map(h=>'<p><b>'+h.result+'</b> · '+h.top+' vs '+h.opponent+' · '+h.duration+'s · '+h.date+'</p>').join(''):'<p>No battles recorded yet. Your future matches will appear here.</p>'}
 function renderBuilder(){$('#buildBase').innerHTML=TOPS.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');if(save.build){$('#buildName').value=save.build.name;$('#buildBase').value=save.build.base;$('#ring').value=save.build.ring;$('#weight').value=save.build.weight;$('#tip').value=save.build.tip}updateBuildStats()}
 function updateBuildStats(){let t=top($('#buildBase').value),a=t.atk,d=t.def,s=t.sta;if($('#ring').value==='aggressive')a+=12,d-=5;if($('#ring').value==='guard')d+=12,a-=6;if($('#weight').value==='heavy')d+=10,s-=5;if($('#weight').value==='light')s+=7,d-=5;if($('#tip').value==='rush')a+=5,s-=5;if($('#tip').value==='hold')d+=5,s+=5;$('#buildStats').textContent='PREVIEW · ATK '+a+' / DEF '+d+' / STA '+s+' · These parts modify battle stats.'}
-function fighter(id,x,y,player){let t=top(id),build=player?save.build:null,atk=t.atk,def=t.def,sta=t.sta,mods=save.upgrades?.[id]||{};for(const item of SHOP_ITEMS){const level=upgradeLevel(id,item.id),bonus=item.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);if(item.stat==='ATK')atk+=bonus;if(item.stat==='DEF')def+=bonus;if(item.stat==='STA')sta+=bonus;}if(build&&build.base===id){if(build.ring==='aggressive'){atk+=12;def-=5}if(build.ring==='guard'){def+=12;atk-=6}if(build.weight==='heavy'){def+=10;sta-=5}if(build.weight==='light'){sta+=7;def-=5}if(build.tip==='rush'){atk+=5;sta-=5}if(build.tip==='hold'){def+=5;sta+=5}}return {id,name:t.name,color:t.color,x,y,vx:0,vy:0,angle:0,spin:100,stamina:100,atk,def,sta,speed:t.speed,weight:t.weight,player,guard:false,cool:0,burst:0,orbit:Math.random()*6.28}}
+function fighter(id,x,y,player){let t=top(id),build=player?save.build:null,atk=t.atk,def=t.def,sta=t.sta,speed=t.speed,mods=save.upgrades?.[id]||{};for(const item of SHOP_ITEMS){const level=upgradeLevel(id,item.id),bonus=item.bonuses.slice(0,level).reduce((sum,n)=>sum+n,0);if(item.stat==='ATK')atk+=bonus;if(item.stat==='DEF')def+=bonus;if(item.stat==='STA')sta+=bonus;}const equipped=save.equippedParts?.[id]||[];for(const partId of equipped){const part=SHOP_PARTS.find(p=>p.id===partId);if(part){atk+=part.stats.atk||0;def+=part.stats.def||0;sta+=part.stats.sta||0;speed+=part.stats.speed||0;}}if(build&&build.base===id){if(build.ring==='aggressive'){atk+=12;def-=5}if(build.ring==='guard'){def+=12;atk-=6}if(build.weight==='heavy'){def+=10;sta-=5}if(build.weight==='light'){sta+=7;def-=5}if(build.tip==='rush'){atk+=5;sta-=5}if(build.tip==='hold'){def+=5;sta+=5}}const skinId=save.equippedSkin?.[id],skin=SHOP_SKINS.find(s=>s.id===skinId);return {id,name:t.name,color:skin?.colors?.[id]||t.color,x,y,vx:0,vy:0,angle:0,spin:100,stamina:100,atk,def,sta,speed,weight:t.weight,player,guard:false,cool:0,burst:0,orbit:Math.random()*6.28}}
 function randOther(id){let arr=TOPS.filter(t=>t.id!==id);return arr[Math.floor(Math.random()*arr.length)].id}
 function bootBattle(){requestFullscreen();mode=$('#mode').value;chosenArena=$('#arena').value;let enemy=randOther(selected);match={time:0,energy:0,collisions:0,ended:false,paused:false,enemy:enemy,records:[],events:[],aiStyle:$('#personality').value,difficulty:$('#difficulty').value};match.A=fighter(selected,350,265,true);match.B=fighter(mode==='local'?enemy:enemy,610,265,false);$('#leftName').textContent=match.A.name;$('#rightName').textContent=mode==='local'?match.B.name:'CPU · '+match.difficulty.toUpperCase();show('battle');prepareBattleDisplay();if(game){game.destroy(true);game=null}game=new Phaser.Game({type:Phaser.CANVAS,parent:'game',width:960,height:540,pixelArt:true,backgroundColor:'#101a30',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:false,roundPixels:true},scene:{create:function(){scene=this;this.controls=this.input.keyboard.addKeys('W,A,S,D,E,SPACE,SHIFT,UP,DOWN,LEFT,RIGHT,ENTER,CTRL');this.physicsWorld=null;this.last=0;this.acc=0;this.particles=[];this.drawGraphics=this.add.graphics();this.input.keyboard.on('keydown-ESC',()=>togglePause());this.countdown=3;this.countdownText=this.add.text(480,250,'3',{fontFamily:'monospace',fontSize:'64px',color:'#ffdc83',fontStyle:'bold'}).setOrigin(.5).setDepth(10);this.time.delayedCall(750,()=>this.countdownText.setText('2'));this.time.delayedCall(1500,()=>this.countdownText.setText('1'));this.time.delayedCall(2250,()=>this.countdownText.destroy());if(pendingHudEdit){pendingHudEdit=false;this.time.delayedCall(250,()=>openHudEditor())}},update:function(time,delta){if(!match||match.ended||match.paused)return;this.acc+=Math.min(delta,50)/1000;const step=1/60;while(this.acc>=step){fixedUpdate(step);this.acc-=step}renderArena(this.drawGraphics,this);}}});}
 function fixedUpdate(dt){let m=match,A=m.A,B=m.B;m.time+=dt;let input=readInput();steer(A,input.x,input.y,dt);A.guard=input.guard;if(input.attack&&A.cool<=0){attack(A,B);A.cool=.55}if(input.special&&m.energy>=100){burst(A,B);m.energy=0}if(mode==='local'){steer(B,input.p2x,input.p2y,dt);B.guard=input.p2guard;if(input.p2attack&&B.cool<=0){attack(B,A);B.cool=.55}if(input.p2special&&B.burst>=100){burst(B,A);B.burst=0}}else aiThink(A,B,dt);A.cool=Math.max(0,A.cool-dt);B.cool=Math.max(0,B.cool-dt);collide(A,B,dt);boundary(A,B,dt);drain(A,dt);drain(B,dt);m.energy=Math.min(100,m.energy);m.A.burst=m.energy;$('#energy').style.width=m.energy+'%';$('#energyText').textContent=Math.round(m.energy)+'%';if(Math.floor(m.time*4)!==Math.floor((m.time-dt)*4)){m.records.push(snapshot())}if(A.stamina<=0||A.spin<=0||B.stamina<=0||B.spin<=0||m.time>180)finish(A.stamina+A.spin>=B.stamina+B.spin?'PLAYER':'RIVAL','SPIN FINISH');$('#clock').textContent=String(Math.floor(m.time/60)).padStart(2,'0')+':'+String(Math.floor(m.time%60)).padStart(2,'0');$('#leftStamina').style.width=Math.max(0,A.stamina)+'%';$('#rightStamina').style.width=Math.max(0,B.stamina)+'%';$('#leftSpin').textContent='SPIN '+Math.round(A.spin)+'%';$('#rightSpin').textContent='SPIN '+Math.round(B.spin)+'%'}
