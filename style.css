@@ -307,3 +307,8 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .inventory-group b{font:800 9px var(--display);color:#70e7ed}
 .inventory-group p{font-size:12px;line-height:1.6;color:#a8bdd1}
 @media(max-width:760px){.builder-layout{grid-template-columns:1fr}.builder-stat-head,.builder-stat-row{grid-template-columns:1fr 38px 14px 38px 38px;gap:5px}}
+
+/* Beyblade mastery and evolution */
+.mastery-meter{height:5px;max-width:190px;margin:8px 0 3px;border-radius:8px;background:#263b55;overflow:hidden}
+.mastery-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#42d9e5,#a7f4d5);box-shadow:0 0 9px #42d9e566}
+.mastery-caption{display:block;color:#8eabc5;font:700 8px var(--display);letter-spacing:.6px}
