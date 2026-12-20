@@ -6,3 +6,51 @@
 @keyframes topspin{to{transform:rotate(360deg)}}@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
 @media(max-width:900px){.home-layout{grid-template-columns:145px minmax(0,1fr)}.side-nav{padding-right:10px}.home-main{padding-left:18px}.hero-stage{min-height:450px}.showcase{height:390px}.showcase-top{width:205px;height:205px}.showcase-orbit{width:300px;height:300px}.orbit-two{width:360px;height:360px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.topbar{height:60px;padding:0 12px}.brand{font-size:10px}.profileline{gap:4px}.profileline span{font-size:7px;padding:7px 6px}#app{padding:0 12px 30px}.home-layout{display:block;min-height:0}.side-nav{border-right:0;border-bottom:1px solid #263e5b;padding:9px 0;display:flex;flex-direction:row;overflow-x:auto;gap:4px;position:sticky;top:60px;background:#091322ed;z-index:4}.nav-mark,.nav-label,.nav-bottom{display:none}.nav-link{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:7px 10px;font-size:12px;min-width:62px;text-align:center}.nav-link i{font-size:17px}.home-main{padding:0}.home-topline{height:44px;font-size:7px}.hero-stage{grid-template-columns:1fr;min-height:0;padding:22px 0 0;background:radial-gradient(ellipse at 75% 65%,#173d61aa 0,transparent 55%)}.hero-copy{padding:18px 4px 0}.hero h1{font-size:clamp(35px,10vw,56px);margin:15px 0}.hero-sub{font-size:14px}.hero-desc{font-size:17px;max-width:350px}.hero-features{gap:10px;font-size:7px;margin-top:22px}.showcase{height:300px;margin-top:-5px}.showcase-top{width:174px;height:174px}.showcase-orbit{width:250px;height:250px}.orbit-two{width:310px;height:310px}.top-wing{width:52px;height:82px;left:calc(50% - 26px);top:calc(50% - 41px)}.wing-a{transform:translateY(-38px)}.wing-b{transform:rotate(90deg) translateY(-38px)}.wing-c{transform:rotate(180deg) translateY(-38px)}.wing-d{transform:rotate(270deg) translateY(-38px)}.showcase-caption{left:5%;right:5%;bottom:5px;font-size:7px}.section-title h2{font-size:13px}.feature-grid{gap:8px}.feature-card{min-height:145px;padding:13px}.feature-card strong{font-size:9px}.feature-card small{font-size:14px}.feature-icon{font-size:20px;margin-bottom:10px}.panel{grid-template-columns:1fr;padding:14px}.top-select,.collection-grid{grid-template-columns:1fr}.screen-head{margin:17px 0}.screen-head h2{font-size:15px}.battle-hud{gap:6px}.fighter{font-size:7px}.clock{font-size:9px}.control-row{align-items:center}.combat-buttons button{min-width:61px;padding:8px 5px;font-size:13px}.dpad button{min-width:44px;min-height:43px;padding:8px}.battle-controls{margin:12px 0}.energy{font-size:7px}}
+
+/* Clean, console-style main menu */
+#home.active{min-height:calc(100vh - 120px)}
+#home.active~footer{display:none}
+.clean-home{width:min(100%,560px);min-height:calc(100vh - 120px);margin:0 auto;padding:22px 18px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.clean-brand{text-align:center;z-index:2}
+.clean-kicker{font:700 9px var(--display);letter-spacing:3px;color:#8da4bf}
+.clean-brand h1{font:900 clamp(32px,7vw,48px)/1.15 var(--display);letter-spacing:-2px;margin:8px 0;color:#f5f8ff}
+.clean-brand h1 span{color:var(--cyan);margin-left:7px}
+.clean-brand p{margin:0;color:#8399b4;font:700 9px var(--display);letter-spacing:2px}
+.clean-showcase{width:100%;height:clamp(190px,34vh,285px);position:relative;display:grid;place-items:center;isolation:isolate;margin:4px 0 12px}
+.clean-showcase:before{content:'';position:absolute;inset:5% 8%;background:radial-gradient(ellipse,#153a5d 0,transparent 67%);z-index:-2}
+.clean-showcase .showcase-glow{width:170px;height:170px;background:#32d9df38}
+.clean-ring{position:absolute;width:220px;height:220px;border:1px solid #45e4e455;border-radius:50%;transform:scaleY(.55) rotate(-25deg);box-shadow:0 0 24px #35d9df18}
+.clean-ring.ring-b{width:280px;height:280px;border-color:#ff9b4544;transform:scaleY(.48) rotate(35deg)}
+.clean-showcase .showcase-top{width:clamp(145px,31vw,190px);height:clamp(145px,31vw,190px);animation:topspin 5s linear infinite}
+.clean-showcase .top-wing{width:54px;height:83px;left:calc(50% - 27px);top:calc(50% - 42px)}
+.clean-showcase .wing-a{transform:translateY(-38px)}
+.clean-showcase .wing-b{transform:rotate(90deg) translateY(-38px)}
+.clean-showcase .wing-c{transform:rotate(180deg) translateY(-38px)}
+.clean-showcase .wing-d{transform:rotate(270deg) translateY(-38px)}
+.clean-menu{width:min(100%,390px);display:flex;flex-direction:column;gap:9px}
+.clean-menu-btn{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;text-align:left;padding:0 17px;border:1px solid #2d4663;border-radius:6px;background:linear-gradient(100deg,#142942,#101c30);font:800 11px var(--display);letter-spacing:1px;color:#eaf2ff;box-shadow:0 4px 12px #0002}
+.clean-menu-btn>span{width:24px;text-align:center;color:var(--cyan);font-size:19px}
+.clean-menu-btn>b{margin-left:auto;color:#829ab5;font-size:20px;font-weight:500}
+.clean-menu-btn:hover{background:linear-gradient(100deg,#1b3d5b,#142a43);border-color:var(--cyan);transform:translateX(3px)}
+.clean-menu-btn.play-btn{background:linear-gradient(100deg,#ff9b45,#ff654d);border-color:#ffc078;color:#111a2b;box-shadow:0 4px 0 #9e4938,0 7px 18px #ff814433}
+.clean-menu-btn.play-btn>span,.clean-menu-btn.play-btn>b{color:#182337}
+.clean-menu-btn.settings-btn{background:#0e192a;border-color:#253a54;color:#9eb1c8}
+.clean-menu-btn.settings-btn>span{color:#91a9c4}
+.clean-version{margin-top:17px;color:#7188a5;font:700 8px var(--display);letter-spacing:1px}
+.clean-version b{color:var(--cyan)}.clean-version i{font-style:normal;margin:0 8px;color:#415975}
+.topbar{height:58px;padding:0 18px}
+.brand{font-size:10px}
+.profileline{gap:5px}
+.profileline span{padding:7px 8px;font-size:8px}
+#app{padding:0 18px 28px}
+@media(max-width:650px){
+ #app{padding:0 12px 24px}
+ #home.active{min-height:calc(100dvh - 85px)}
+ .clean-home{min-height:calc(100dvh - 85px);padding:20px 8px 26px;justify-content:center}
+ .clean-showcase{height:clamp(170px,27vh,225px);margin:0 0 10px}
+ .clean-ring{width:195px;height:195px}.clean-ring.ring-b{width:245px;height:245px}
+ .clean-menu{gap:8px}
+ .clean-menu-btn{min-height:50px;padding:0 15px;font-size:10px}
+ .topbar{height:54px;padding:0 12px}
+ .profileline span{padding:6px 6px;font-size:7px}
+}
