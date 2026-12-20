@@ -257,3 +257,32 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 10px;margin:2px 0 12px;scrollbar-width:thin}
 .shop-tab{flex:0 0 auto;padding:10px 13px;border:1px solid #294764;border-radius:8px;background:#0d1b2d;color:#9fb8d2;font:800 9px var(--display);letter-spacing:.8px}
 .shop-tab.active{color:#aaf8f1;border-color:#55eaff;background:linear-gradient(110deg,#123c50,#10263c);box-shadow:0 0 14px #43e8e022}
+
+/* Tournament and mission systems */
+.tournament-grid,.mission-panels{display:grid;gap:14px}
+.tier-track{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}
+.stage-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:104px;padding:13px;border:1px solid #294764;border-radius:11px;background:linear-gradient(145deg,#13263e,#0a1728);color:#eaf5ff;text-align:left}
+.stage-card small,.stage-card span{font:800 8px var(--display);letter-spacing:1px;color:#8ca9c5}
+.stage-card b{font:800 11px var(--display);line-height:1.35}
+.stage-card.active{border-color:#55eaff;box-shadow:0 0 18px #43e8e022;background:linear-gradient(145deg,#17435a,#102238)}
+.stage-card.complete{border-color:#54d9a1;background:linear-gradient(145deg,#12382f,#102238)}
+.stage-card.locked{opacity:.48}
+.stage-card.boss-card{border-color:#d49b50;background:linear-gradient(145deg,#49321e,#201a24)}
+.stage-card.boss-card.active{box-shadow:0 0 22px #ffb45b33;opacity:1}
+.tournament-rank{font:900 10px var(--display);letter-spacing:2px;color:#65efff}
+.mission-panels{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.mission-section{padding:15px;border:1px solid #294764;border-radius:14px;background:linear-gradient(145deg,#10233a,#0a1728)}
+.mission-heading,.mission-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mission-heading small{font:800 8px var(--display);letter-spacing:1.4px;color:#55eaff}
+.mission-heading h3{margin:5px 0 13px}
+.mission-heading>b,.mission-top span{font:800 9px var(--display);color:#ffd477}
+.mission-list{display:grid;gap:10px}
+.mission-card{padding:12px;border:1px solid #294764;border-radius:10px;background:#0c1a2c}
+.mission-top b{font:800 10px var(--display);color:#eaf5ff}
+.mission-card p{font-size:12px;color:#9fb5ca;margin:7px 0}
+.mission-progress{height:7px;background:#263b55;border-radius:10px;overflow:hidden;margin:10px 0 5px}
+.mission-progress i{display:block;height:100%;background:linear-gradient(90deg,#35c8dc,#7cf2d3);border-radius:inherit}
+.mission-card>small{font:700 8px var(--display);color:#8da8c2}
+.mission-claim{display:block;width:100%;margin-top:10px;padding:9px;border:1px solid #39738a;border-radius:7px;background:#12364a;color:#aaf8f1;font:800 8px var(--display);letter-spacing:1px}
+.mission-claim:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:650px){.tier-track{grid-template-columns:repeat(2,minmax(0,1fr))}.mission-panels{grid-template-columns:1fr}}
