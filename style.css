@@ -217,3 +217,23 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .shop-buy{white-space:nowrap;padding:10px 12px;border-radius:8px;background:linear-gradient(110deg,#f5b85e,#ff8b54);border:1px solid #ffd18a;color:#172033;font:900 9px var(--display)}
 .shop-buy:disabled{background:#1c3045;border-color:#39516a;color:#8ca2b9;opacity:1}
 @media(max-width:650px){.shop-entry{font-size:8px;padding:9px}.daily-card{align-items:flex-start}.shop-card{padding:12px;gap:9px}.shop-icon{width:40px;height:40px;flex-basis:40px}.shop-copy p{font-size:12px}}
+
+
+/* Arcade-style custom select popups — isolated from the locked Main Menu. */
+.custom-select-shell{position:relative;display:block;width:100%;min-width:0;z-index:2}
+.custom-select-shell:focus-within,.custom-select-shell.is-open{z-index:60}
+.custom-select-shell .native-select-source{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;padding:0!important;margin:0!important;clip-path:inset(50%)!important}
+.custom-select-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;border:1px solid #355573;border-radius:9px;background:linear-gradient(135deg,#142a43,#0b1729);color:#eaf5ff;text-align:left;font:800 10px var(--display);letter-spacing:.65px;box-shadow:inset 0 1px #ffffff0a,0 5px 16px #0003;transition:border-color .18s,box-shadow .18s,background .18s}
+.custom-select-trigger i{font-style:normal;color:#73e8e2;font-size:19px;transition:transform .18s}
+.custom-select-trigger:hover,.custom-select-shell.is-open .custom-select-trigger{border-color:#5de4df;box-shadow:0 0 0 2px #49dedf18,0 0 18px #49dedf20}
+.custom-select-shell.is-open .custom-select-trigger i{transform:rotate(180deg)}
+.custom-select-menu{position:absolute;left:0;right:0;top:calc(100% + 7px);max-height:min(270px,45vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;background:linear-gradient(145deg,#12263d,#081322);border:1px solid #4c7897;border-radius:11px;box-shadow:0 16px 38px #000b,0 0 22px #42e5e31c;display:none;z-index:100;transform-origin:top center;animation:selectPop .15s ease-out}
+.custom-select-shell.is-open .custom-select-menu{display:block}
+.custom-select-option{width:100%;min-height:39px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#b8cbe0;text-align:left;font:700 9px var(--display);letter-spacing:.45px}
+.custom-select-option:hover{background:#1b3854;color:#f4fbff;border-color:#3e708b}
+.custom-select-option.is-selected{background:linear-gradient(100deg,#164052,#142b43);border-color:#55dcd6;color:#aaf8f1}
+.custom-select-option i{font-style:normal;color:#6ef0e5;font-size:13px}
+.custom-select-option:disabled{opacity:.4}
+.custom-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+@keyframes selectPop{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.custom-select-trigger{min-height:44px;font-size:9px;padding:0 12px}.custom-select-option{min-height:42px;font-size:9px}}
