@@ -286,3 +286,24 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .mission-claim{display:block;width:100%;margin-top:10px;padding:9px;border:1px solid #39738a;border-radius:7px;background:#12364a;color:#aaf8f1;font:800 8px var(--display);letter-spacing:1px}
 .mission-claim:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:650px){.tier-track{grid-template-columns:repeat(2,minmax(0,1fr))}.mission-panels{grid-template-columns:1fr}}
+
+/* Inventory-driven Customize screen */
+.builder-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:14px;align-items:start}
+.builder-panel,.builder-inventory{min-width:0}
+.builder-equipped-preview{padding:14px;margin:10px 0 18px;border:1px solid #315a75;border-radius:11px;background:linear-gradient(120deg,#12334a,#101d31)}
+.builder-equipped-preview strong{display:block;margin-top:7px;font:900 17px var(--display);color:#eaf8ff}
+.builder-panel h3,.builder-inventory h3{font:900 11px var(--display);letter-spacing:1.2px;color:var(--cyan)}
+.builder-stats{margin-top:16px;padding:13px;border:1px solid #294764;border-radius:11px;background:#0a1728}
+.builder-stat-head,.builder-stat-row{display:grid;grid-template-columns:1fr 48px 18px 48px 48px;align-items:center;gap:7px}
+.builder-stat-head{margin-bottom:10px;color:#9fb8d2;font:800 8px var(--display);letter-spacing:1px}
+.builder-stat-head small{grid-column:2/6;text-align:right}
+.builder-stat-row{padding:8px 0;border-top:1px solid #263b55;color:#d9e9f7;font:800 10px var(--display)}
+.builder-stat-row b{text-align:right;color:#8da8c2}
+.builder-stat-row i{text-align:center;color:#55eaff;font-style:normal}
+.builder-stat-row strong{text-align:right;color:#b8fff0}
+.builder-stat-row small{text-align:right;color:#70e7bd}
+.builder-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.inventory-group{padding:12px 0;border-bottom:1px solid #294764}
+.inventory-group b{font:800 9px var(--display);color:#70e7ed}
+.inventory-group p{font-size:12px;line-height:1.6;color:#a8bdd1}
+@media(max-width:760px){.builder-layout{grid-template-columns:1fr}.builder-stat-head,.builder-stat-row{grid-template-columns:1fr 38px 14px 38px 38px;gap:5px}}
