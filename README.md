@@ -1,28 +1,27 @@
-# SpinClash
+# Pixel Beyblade Arena: Ultimate Evolution
 
-**SpinClash** is a browser-based, pixel-inspired spinning-top arena game built with HTML, CSS and vanilla JavaScript. It is designed for static hosting and requires no build tools or backend.
+A browser-based spinning-top battle game foundation built with HTML, CSS, vanilla JavaScript and Phaser 3. Designed for static GitHub Pages hosting.
 
-## Play
-After GitHub Pages finishes deploying, open:
-https://naufalms17.github.io/SpinClash/
-
-## Features
-- AI battles with Easy, Normal and Hard difficulty.
-- Local 2-player mode on one keyboard.
-- Six original spinning-top designs with different stats.
+## Working in this build
+- Phaser 3 rendering loaded from jsDelivr CDN.
+- Eight original Beyblade-style tops with differentiated attack, defense, stamina, speed and weight.
+- VS AI with Easy / Normal / Hard and four AI personalities.
+- Local two-player keyboard mode.
 - Four arena themes.
-- Stamina, spin, collisions and Ultimate Burst energy.
-- Top selection, collection, records and local save data.
-- Responsive desktop and mobile layout with touch controls.
-- No online multiplayer, backend or global leaderboard.
+- Fixed-step battle simulation, spin/stamina drain, momentum, collisions, knockback, guard, attack, Ultimate Burst, ring-out and spin-finish conditions.
+- Collection, stat-affecting parts builder, player profile, local rank points, battle history, settings and JSON save import/export.
+- Responsive layout and touch controls.
 
 ## Controls
-- Player 1: WASD to move, Space to attack, E to guard, Shift for Ultimate Burst.
-- Local Player 2: Arrow keys to move, Enter to attack, Shift to guard.
-- Mobile: use the on-screen touch controls during a battle.
+Player 1: WASD, Space (attack), E (guard), Shift (Ultimate Burst).
+Local Player 2: Arrow keys, Enter (attack), Ctrl (guard), Right Shift (special).
+Mobile: on-screen D-pad and combat buttons.
 
-## Run locally
-Open `index.html` in a modern browser. Google Fonts are optional; the game uses system-font fallbacks.
+## Run / deploy
+Open `index.html`, or publish the repository root with GitHub Pages. Phaser 3.80.1 is loaded from jsDelivr CDN. The app uses relative project paths and has no build step or backend.
+
+## Development status
+This is a playable foundation, not yet the full feature list from the design brief. Tournament brackets, branching evolution, evolution cinematics, mastery quests, daily challenges, achievement catalog, replay playback and full audio/music are not implemented in this build. They are intentionally not presented as working features.
 
 ## GitHub Pages
-A GitHub Actions workflow is included at `.github/workflows/pages.yml`. It deploys the repository root whenever a commit is pushed to `main`. In the repository, open **Settings → Pages** and set the build source to **GitHub Actions** if it is not already selected.
+In repository Settings → Pages, select GitHub Actions or deploy from the main branch root. No build command is required.
