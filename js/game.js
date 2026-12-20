@@ -158,5 +158,50 @@ $('#shake').onchange=e=>{save.settings.shake=e.target.checked;persist()};$('#par
 $('#exportSave').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));a.href=u;a.download='pixel-beyblade-save.json';a.click();URL.revokeObjectURL(u)};
 $('#importSave').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.version!==2)throw Error('Save version not supported');save={...structuredClone(DEFAULT),...x};persist();alert('Save imported')}catch(err){alert('Could not import this save file.')}};
 $('#resetSave').onclick=()=>{if(confirm('Reset all local game progress? This cannot be undone.')){localStorage.removeItem('pixelBeybladeSave');save=structuredClone(DEFAULT);persist();show('home')}};
+
+// CUSTOM ARCADE SELECTS — native selects remain the source of truth.
+function closeSelectMenus(except=null){
+ document.querySelectorAll('.arcade-select.open').forEach(w=>{if(w!==except){w.classList.remove('open');w.querySelector('.arcade-select-trigger')?.setAttribute('aria-expanded','false')}});
+}
+function refreshArcadeSelect(sel){
+ const wrap=sel.closest('.arcade-select');if(!wrap)return;
+ const label=wrap.querySelector('.arcade-select-value');
+ const chosen=sel.options[sel.selectedIndex];
+ label.textContent=chosen?chosen.textContent:'Choose option';
+ const list=wrap.querySelector('.arcade-select-options');
+ list.innerHTML='';
+ [...sel.options].forEach((opt,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='arcade-select-option'+(index===sel.selectedIndex?' selected':'');
+  b.setAttribute('role','option');b.setAttribute('aria-selected',String(index===sel.selectedIndex));b.textContent=opt.textContent;
+  b.disabled=opt.disabled;
+  b.addEventListener('click',()=>{
+   if(sel.selectedIndex!==index){sel.selectedIndex=index;sel.dispatchEvent(new Event('change',{bubbles:true}))}
+   refreshArcadeSelect(sel);closeSelectMenus();
+  });
+  list.appendChild(b);
+ });
+}
+function syncArcadeSelect(sel){
+ if(!sel||sel.dataset.arcadeReady==='1'){if(sel)refreshArcadeSelect(sel);return}
+ const wrap=document.createElement('div');wrap.className='arcade-select';
+ sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);sel.dataset.arcadeReady='1';sel.classList.add('arcade-select-native');
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='arcade-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ trigger.innerHTML='<span class="arcade-select-value"></span><span class="arcade-select-chevron">⌄</span>';
+ const list=document.createElement('div');list.className='arcade-select-options';list.setAttribute('role','listbox');
+ wrap.append(trigger,list);
+ trigger.addEventListener('click',()=>{
+  const willOpen=!wrap.classList.contains('open');closeSelectMenus(willOpen?wrap:null);
+  wrap.classList.toggle('open',willOpen);trigger.setAttribute('aria-expanded',String(willOpen));
+  if(willOpen){refreshArcadeSelect(sel);list.querySelector('.selected')?.scrollIntoView({block:'nearest'})}
+ });
+ sel.addEventListener('change',()=>refreshArcadeSelect(sel));
+ new MutationObserver(()=>refreshArcadeSelect(sel)).observe(sel,{childList:true,subtree:true,characterData:true,attributes:true});
+ refreshArcadeSelect(sel);
+}
+function initArcadeSelects(){document.querySelectorAll('select').forEach(syncArcadeSelect)}
+document.addEventListener('click',e=>{if(!e.target.closest('.arcade-select'))closeSelectMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSelectMenus()});
+
+initArcadeSelects();
 persist();renderTopSelect();applyHud();
 })();
