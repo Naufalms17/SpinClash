@@ -217,3 +217,19 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .shop-buy{white-space:nowrap;padding:10px 12px;border-radius:8px;background:linear-gradient(110deg,#f5b85e,#ff8b54);border:1px solid #ffd18a;color:#172033;font:900 9px var(--display)}
 .shop-buy:disabled{background:#1c3045;border-color:#39516a;color:#8ca2b9;opacity:1}
 @media(max-width:650px){.shop-entry{font-size:8px;padding:9px}.daily-card{align-items:flex-start}.shop-card{padding:12px;gap:9px}.shop-icon{width:40px;height:40px;flex-basis:40px}.shop-copy p{font-size:12px}}
+
+
+/* Dark neon arcade select popups */
+.arcade-select{position:relative;display:block;width:100%;min-width:0;margin-top:7px;z-index:20}
+.arcade-select-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
+.arcade-select-trigger{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 15px;border:1px solid rgba(91,225,255,.38);border-radius:11px;background:linear-gradient(135deg,rgba(18,35,59,.98),rgba(9,17,34,.98));color:#eaf8ff;font:700 13px/1.2 inherit;letter-spacing:.045em;text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.05),0 0 14px rgba(31,190,255,.07);cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.arcade-select-trigger:hover,.arcade-select.open .arcade-select-trigger{border-color:#55eaff;box-shadow:0 0 0 1px rgba(85,234,255,.18),0 0 18px rgba(42,205,255,.18)}
+.arcade-select.open .arcade-select-chevron{transform:rotate(180deg);color:#67efff}
+.arcade-select-chevron{font-size:20px;color:#73cddd;transition:transform .18s}
+.arcade-select-options{position:absolute;left:0;right:0;top:calc(100% + 7px);display:grid;gap:5px;padding:7px;max-height:245px;overflow-y:auto;border:1px solid rgba(75,220,255,.48);border-radius:12px;background:linear-gradient(145deg,rgba(12,25,45,.99),rgba(5,12,26,.99));box-shadow:0 14px 35px rgba(0,0,0,.55),0 0 22px rgba(40,202,255,.13);opacity:0;visibility:hidden;transform:translateY(-7px) scale(.985);transform-origin:top center;transition:opacity .16s,transform .16s,visibility .16s;z-index:9999}
+.arcade-select.open .arcade-select-options{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.arcade-select-option{width:100%;min-height:40px;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.035);color:#c7d9e9;text-align:left;font:600 12px/1.35 inherit;letter-spacing:.035em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.arcade-select-option:hover{background:rgba(56,205,238,.12);border-color:rgba(85,234,255,.32);color:#fff}
+.arcade-select-option.selected{background:linear-gradient(90deg,rgba(25,174,208,.25),rgba(45,91,160,.2));border-color:rgba(82,231,255,.58);color:#76efff;box-shadow:inset 3px 0 #55eaff}
+.arcade-select-option:disabled{opacity:.4;cursor:not-allowed}
+.arcade-select-options::-webkit-scrollbar{width:5px}.arcade-select-options::-webkit-scrollbar-thumb{background:#287c98;border-radius:8px}
