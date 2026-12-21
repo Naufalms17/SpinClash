@@ -358,3 +358,48 @@ body:has(#home.active) #home.active{height:100vh;height:100dvh;min-height:0;over
  #home.active .clean-menu-btn{min-height:32px}
  #home.active .clean-settings{height:24px;margin-top:1px}
 }
+
+
+/* Final viewport sizing fix: account for the top status bar as well as the menu. */
+html:has(#home.active), body:has(#home.active) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(#home.active) {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(#home.active) > .topbar {
+  flex: 0 0 58px;
+}
+body:has(#home.active) > #app {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body:has(#home.active) #home.active {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(#home.active) #home.active .clean-home {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+@media (max-width: 650px) {
+  body:has(#home.active) > .topbar {
+    flex-basis: 54px;
+  }
+  body:has(#home.active) > #app {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
