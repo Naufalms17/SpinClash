@@ -335,3 +335,26 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 #home.active .home-profile-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 20px #39dce555;transform:translateY(-1px)}
 #home.active .home-profile-icon{font-size:19px;line-height:1}
 @media(max-width:650px){#home.active .home-profile-btn{top:12px;right:12px;width:40px;height:40px}}
+
+
+/* Main menu: fit exactly inside the visible screen without affecting other pages */
+html:has(body:has(#home.active)),body:has(#home.active){height:100%;min-height:0;overflow:hidden}
+body:has(#home.active) #app{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding-top:0;padding-bottom:0}
+body:has(#home.active) #home.active{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+#home.active .clean-home{height:100vh;height:100dvh;min-height:0;width:min(100%,430px);margin:0 auto;box-sizing:border-box;padding:clamp(8px,2.2vh,20px) 18px;justify-content:center;gap:0;overflow:hidden}
+#home.active .clean-brand{flex:none}
+#home.active .clean-brand h1{font-size:clamp(25px,5vw,36px);line-height:1.08;margin:0}
+#home.active .clean-showcase{flex:0 1 clamp(100px,21vh,190px);height:auto;min-height:0;margin:clamp(2px,1vh,10px) 0 clamp(6px,1.5vh,14px)}
+#home.active .clean-showcase .showcase-top{width:clamp(112px,25vw,170px);height:clamp(112px,25vw,170px)}
+#home.active .clean-menu{flex:none;width:min(100%,310px);gap:clamp(5px,1.1vh,9px)}
+#home.active .clean-menu-btn{min-height:clamp(35px,6.8vh,47px);padding:0 14px;font-size:clamp(8px,1.5vh,10px)}
+#home.active .clean-menu-btn>span{font-size:clamp(13px,2.4vh,16px)}
+#home.active .clean-settings{flex:none;margin-top:clamp(2px,.6vh,5px);height:clamp(26px,4.5vh,34px)}
+@media(max-height:560px){
+ #home.active .clean-home{padding-top:5px;padding-bottom:5px}
+ #home.active .clean-showcase{flex-basis:clamp(75px,17vh,105px);margin:2px 0 5px}
+ #home.active .clean-showcase .showcase-top{width:clamp(90px,19vh,115px);height:clamp(90px,19vh,115px)}
+ #home.active .clean-menu{gap:4px}
+ #home.active .clean-menu-btn{min-height:32px}
+ #home.active .clean-settings{height:24px;margin-top:1px}
+}
