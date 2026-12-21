@@ -211,12 +211,12 @@ if(boss){
 const nx=dx/d,ny=dy/d;
 const playerSpeed=Math.hypot(A.vx,A.vy);
 const orbit=style==='Aggressive'?.18:style==='Defensive'?1.05:style==='Strategic'?.72:.48;
-let x=-nx-ny*orbit,y=-ny+nx*orbit;
-if(style==='Defensive'&&d<150){x=nx*.9-ny*.25;y=ny*.9+nx*.25;}
+let x=nx-ny*orbit,y=ny+nx*orbit;
+if(style==='Defensive'&&d<150){x=-nx*.9-ny*.25;y=-ny*.9+nx*.25;}
 if(style==='Strategic'){
  const lead=Math.min(.32,d/500);
- x=-nx-(A.vx/180)*lead-ny*orbit;
- y=-ny-(A.vy/180)*lead+nx*orbit;
+ x=nx-(A.vx/180)*lead-ny*orbit;
+ y=ny-(A.vy/180)*lead+nx*orbit;
 }
 if(style==='Aggressive'&&d>100){x*=1.16;y*=1.16;}
 steer(B,x*hard,y*hard,dt);
