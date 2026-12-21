@@ -312,3 +312,19 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .mastery-meter{height:5px;max-width:190px;margin:8px 0 3px;border-radius:8px;background:#263b55;overflow:hidden}
 .mastery-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#42d9e5,#a7f4d5);box-shadow:0 0 9px #42d9e566}
 .mastery-caption{display:block;color:#8eabc5;font:700 8px var(--display);letter-spacing:.6px}
+
+
+/* Achievement collection — isolated to the Profile screen. */
+.trophy-panel{margin-top:18px;padding:15px;border:1px solid #31506b;border-radius:13px;background:linear-gradient(145deg,#10243a,#0a1728)}
+.trophy-panel h3{margin:7px 0 13px;font:900 12px var(--display);letter-spacing:1px;color:#eaf5ff}
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+.achievement-card{display:flex;align-items:center;gap:11px;min-width:0;padding:11px;border:1px solid #294764;border-radius:10px;background:#0b192b}
+.achievement-card>span{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:10px;background:#1b3047;font-size:21px}
+.achievement-card>div{display:grid;gap:4px;min-width:0}
+.achievement-card b{font:800 9px var(--display);letter-spacing:.5px;color:#eaf5ff}
+.achievement-card small{font-size:11px;color:#9fb5ca}
+.achievement-card em{font:800 8px var(--display);font-style:normal;letter-spacing:.6px;color:#7892aa}
+.achievement-card.unlocked{border-color:#4c9d83;background:linear-gradient(120deg,#12382f,#0b1b2a)}
+.achievement-card.unlocked>span{background:#1d574a}
+.achievement-card.unlocked em{color:#79e9b8}
+.achievement-card.locked{opacity:.68}
