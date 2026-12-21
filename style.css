@@ -444,4 +444,12 @@ body:has(#result.active) #app{max-width:none;width:100%;height:100%;min-height:0
 
 /* Battle polish: separate HP from spin stamina. */
 .hp-meter{height:7px!important;margin:4px 0!important;background:#3a2432!important;border:1px solid #a64c61!important}.hp-meter i{background:linear-gradient(90deg,#ff526d,#ff9b63)!important;box-shadow:0 0 9px #ff526d66}
-\n/* In-battle pause menu; Main Menu styling remains untouched. */\n#battle .pause-menu{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 38%,rgba(26,65,94,.42),transparent 62%),linear-gradient(135deg,rgba(3,8,18,.96),rgba(7,18,34,.93) 52%,rgba(18,34,53,.95));backdrop-filter:blur(10px);touch-action:auto}\n#battle .pause-menu.open{display:flex}\n#battle .pause-card{width:min(360px,calc(100vw - 36px));padding:24px;background:linear-gradient(145deg,#172d49f5,#091629f5);border:1px solid #6b91b8;border-radius:16px;box-shadow:0 20px 65px #000b;text-align:center}\n#battle .pause-card .tag{font:800 9px var(--display);letter-spacing:2px;color:var(--cyan)}\n#battle .pause-card h2{margin:8px 0 20px;font:900 clamp(20px,4vw,28px) var(--display);color:#f3f8ff}\n#battle .pause-card button{display:block;width:100%;min-height:46px;margin:10px 0;font:800 10px var(--display);letter-spacing:1px}\n#battle .pause-card .danger{color:#ff9bb5;border-color:#c34d6a}\n
+
+/* In-battle pause menu; Main Menu styling remains untouched. */
+#battle .pause-menu{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 38%,rgba(26,65,94,.42),transparent 62%),linear-gradient(135deg,rgba(3,8,18,.96),rgba(7,18,34,.93) 52%,rgba(18,34,53,.95));backdrop-filter:blur(10px);touch-action:auto}
+#battle .pause-menu.open{display:flex}
+#battle .pause-card{width:min(360px,calc(100vw - 36px));padding:24px;background:linear-gradient(145deg,#172d49f5,#091629f5);border:1px solid #6b91b8;border-radius:16px;box-shadow:0 20px 65px #000b;text-align:center}
+#battle .pause-card .tag{font:800 9px var(--display);letter-spacing:2px;color:var(--cyan)}
+#battle .pause-card h2{margin:8px 0 20px;font:900 clamp(20px,4vw,28px) var(--display);color:#f3f8ff}
+#battle .pause-card button{display:block;width:100%;min-height:46px;margin:10px 0;font:800 10px var(--display);letter-spacing:1px}
+#battle .pause-card .danger{color:#ff9bb5;border-color:#c34d6a}\n
