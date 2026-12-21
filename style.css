@@ -441,3 +441,6 @@ body:has(#result.active) #app{max-width:none;width:100%;height:100%;min-height:0
  #result #rewardText{margin-bottom:8px}
  #result .result-panel button{padding:9px 15px;margin:2px;min-width:125px}
 }
+
+/* Battle polish: separate HP from spin stamina. */
+.hp-meter{height:7px!important;margin:4px 0!important;background:#3a2432!important;border:1px solid #a64c61!important}.hp-meter i{background:linear-gradient(90deg,#ff526d,#ff9b63)!important;box-shadow:0 0 9px #ff526d66}
