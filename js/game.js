@@ -15,8 +15,36 @@ const ARENAS={classic:{bg:0x101a30,floor:0x26334a,rail:0x9aabc9,accent:0x55f4e7}
 const DEFAULT={version:2,name:'PLAYER ONE',xp:0,level:1,wins:0,losses:0,coins:0,rankPoints:0,selected:'inferno',ownedTops:['inferno'],mastery:{},masteryXp:{},upgrades:{},inventory:{skins:[],parts:[]},equippedSkin:{},equippedParts:{},dailyClaim:'' ,history:[],settings:{shake:true,particles:true,music:35,sfx:70,master:80,muted:false,hud:{}},build:null,achievements:[],tournament:{tier:0,stage:0,completed:[],bosses:[]},missions:{dailyKey:'',weeklyKey:'',daily:[],weekly:[],streak:0}};
 let save=loadSave(),selected=save.selected,mode='ai',game=null,scene=null,match=null,chosenArena='classic',lastResult=null,settingsReturnToPause=false;
 const touchInput={x:0,y:0,guard:false,attack:false,special:false};let selectedHud=null,hudEdit=false,pendingHudEdit=false;const HUD_IDS=['virtual-joystick','pause','guard','attack','special'];
-function loadSave(){try{const v=JSON.parse(localStorage.getItem('pixelBeybladeSave'));return v&&v.version===2?{...structuredClone(DEFAULT),...v,ownedTops:Array.isArray(v.ownedTops)?v.ownedTops:['inferno'],settings:{...structuredClone(DEFAULT.settings),...(v.settings||{}),hud:{...(v.settings?.hud||{})}}}:structuredClone(DEFAULT)}catch(e){return structuredClone(DEFAULT)}}
-function persist(){localStorage.setItem('pixelBeybladeSave',JSON.stringify(save));$('#level').textContent='LV '+save.level;$('#rank').textContent=rankName();$('#coins').textContent='◆ '+save.coins;if($('#homePlayer'))$('#homePlayer').textContent=save.name}
+function backupUnsupportedSave(raw){try{localStorage.setItem('pixelBeybladeSave.unsupported',raw)}catch(e){}}
+function normalizeSave(v){
+ if(!v||typeof v!=='object'||Array.isArray(v))return null;
+ const s={...structuredClone(DEFAULT),...v,version:2};
+ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+ const str=(x,n)=>String(x??'').slice(0,n);
+ const int=(x,fb,min,max)=>{const n=Math.floor(Number(x));return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fb};
+ const flt=(x,fb,min,max)=>{if(x==null||x==='')return fb;const n=Number(x);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fb};
+ s.name=typeof v.name==='string'&&v.name.trim()?v.name.slice(0,18):'PLAYER ONE';
+ s.xp=int(v.xp,0,0,1e9);s.level=int(v.level,1,1,9999);s.wins=int(v.wins,0,0,1e9);s.losses=int(v.losses,0,0,1e9);s.coins=int(v.coins,0,0,1e9);s.rankPoints=int(v.rankPoints,0,0,2200);
+ s.ownedTops=Array.isArray(v.ownedTops)?[...new Set(v.ownedTops.filter(id=>typeof id==='string'&&TOPS.some(t=>t.id===id)))]:[];
+ if(!s.ownedTops.includes('inferno'))s.ownedTops.unshift('inferno');
+ s.selected=s.ownedTops.includes(v.selected)?v.selected:'inferno';
+ s.mastery=obj(v.mastery);s.masteryXp=obj(v.masteryXp);
+ s.upgrades=Object.fromEntries(Object.entries(obj(v.upgrades)).map(([k,o])=>[k,obj(o)]));
+ const inv=obj(v.inventory);
+ s.inventory={skins:Array.isArray(inv.skins)?inv.skins.filter(x=>typeof x==='string'):[],parts:Array.isArray(inv.parts)?inv.parts.filter(x=>typeof x==='string'):[]};
+ s.equippedSkin=Object.fromEntries(Object.entries(obj(v.equippedSkin)).map(([k,x])=>[k,String(x)]));
+ s.equippedParts=Object.fromEntries(Object.entries(obj(v.equippedParts)).map(([k,a])=>[k,Array.isArray(a)?a.filter(x=>typeof x==='string'):[]]));
+ s.dailyClaim=typeof v.dailyClaim==='string'?v.dailyClaim:'';
+ s.history=Array.isArray(v.history)?v.history.filter(h=>h&&typeof h==='object').slice(0,50).map(h=>({result:str(h.result,16),top:str(h.top,48),opponent:str(h.opponent,48),duration:str(h.duration,8),date:str(h.date,32)})):[];
+ s.build=v.build&&typeof v.build==='object'&&!Array.isArray(v.build)?v.build:null;
+ s.achievements=Array.isArray(v.achievements)?v.achievements.filter(a=>typeof a==='string'):[];
+ s.tournament=(t=>t&&typeof t==='object'&&!Array.isArray(t)?{tier:int(t.tier,0,0,64),stage:int(t.stage,0,0,64),completed:Array.isArray(t.completed)?t.completed.filter(k=>typeof k==='string'):[],bosses:Array.isArray(t.bosses)?t.bosses.filter(n=>typeof n==='number'&&Number.isInteger(n)):[]}:structuredClone(DEFAULT.tournament))(v.tournament);
+ s.missions=(m=>{const clean=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&Number(x.target)>0).map(x=>({id:str(x.id,24),title:str(x.title,48),desc:str(x.desc,120),kind:str(x.kind,24),...(x.type?{type:str(x.type,16)}:{}),target:int(x.target,1,1,1e6),reward:int(x.reward,0,0,1e6),progress:int(x.progress,0,0,1e6),claimed:!!x.claimed})):[];return m&&typeof m==='object'&&!Array.isArray(m)?{dailyKey:str(m.dailyKey,24),weeklyKey:str(m.weeklyKey,24),daily:clean(m.daily),weekly:clean(m.weekly),streak:int(m.streak,0,0,1e6)}:structuredClone(DEFAULT.missions)})(v.missions);
+ s.settings=(u=>{const d=structuredClone(DEFAULT.settings);u=u&&typeof u==='object'&&!Array.isArray(u)?u:{};return {shake:u.shake===undefined?d.shake:!!u.shake,particles:u.particles===undefined?d.particles:!!u.particles,music:flt(u.music,d.music,0,100),sfx:flt(u.sfx,d.sfx,0,100),master:flt(u.master,d.master,0,100),muted:!!u.muted,hud:u.hud&&typeof u.hud==='object'&&!Array.isArray(u.hud)?u.hud:{}}})(v.settings);
+ return s;
+}
+function loadSave(){let raw=null;try{raw=localStorage.getItem('pixelBeybladeSave');if(!raw)return structuredClone(DEFAULT);const v=JSON.parse(raw);if(v&&typeof v==='object'&&!Array.isArray(v)&&v.version===2)return normalizeSave(v)||structuredClone(DEFAULT);backupUnsupportedSave(raw);setTimeout(()=>alert('Your save was created by an unsupported version of the game. A backup was kept in this browser, so no data was lost — starting fresh progress.'),0);return structuredClone(DEFAULT)}catch(e){if(raw){backupUnsupportedSave(raw);setTimeout(()=>alert('Your saved progress could not be read. A backup was kept in this browser — starting fresh progress.'),0)}return structuredClone(DEFAULT)}}
+function persist(){try{localStorage.setItem('pixelBeybladeSave',JSON.stringify(save))}catch(e){}$('#level').textContent='LV '+save.level;$('#rank').textContent=rankName();$('#coins').textContent='◆ '+save.coins;if($('#homePlayer'))$('#homePlayer').textContent=save.name}
 function rankName(){return save.rankPoints>=1800?'MASTER':save.rankPoints>=1300?'DIAMOND':save.rankPoints>=900?'PLATINUM':save.rankPoints>=550?'GOLD':save.rankPoints>=250?'SILVER':'BRONZE'}
 function show(id){if(id!=='settings')settingsReturnToPause=false;if(id!=='battle'&&id!=='result'&&!(id==='settings'&&settingsReturnToPause)){if(hudEdit)closeHudEditor();try{if(document.fullscreenElement)document.exitFullscreen?.();screen.orientation?.unlock?.()}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));if(id==='collection')renderCollection();if(id==='tournament')renderTournament();if(id==='missions')renderMissions();if(id==='shop')renderShop();if(id==='profile')renderProfile();if(id==='history')renderHistory();if(id==='battleSetup')renderTopSelect();if(id==='builder')renderBuilder()}
 const TOURNAMENT_DURATION_SECONDS=[90,105,120,150,180,210];
