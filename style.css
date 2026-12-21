@@ -328,3 +328,10 @@ body:has(#battle.active) #app{max-width:none;padding:0;margin:0}
 .achievement-card.unlocked>span{background:#1d574a}
 .achievement-card.unlocked em{color:#79e9b8}
 .achievement-card.locked{opacity:.68}
+
+
+/* Profile shortcut on the locked minimal home screen */
+#home.active .home-profile-btn{position:fixed;top:18px;right:20px;z-index:20;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #38516f;border-radius:50%;background:linear-gradient(145deg,#172b45,#0d1a2d);color:#dffaff;box-shadow:0 0 18px #39dce522;}
+#home.active .home-profile-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 20px #39dce555;transform:translateY(-1px)}
+#home.active .home-profile-icon{font-size:19px;line-height:1}
+@media(max-width:650px){#home.active .home-profile-btn{top:12px;right:12px;width:40px;height:40px}}
