@@ -452,4 +452,4 @@ body:has(#result.active) #app{max-width:none;width:100%;height:100%;min-height:0
 #battle .pause-card .tag{font:800 9px var(--display);letter-spacing:2px;color:var(--cyan)}
 #battle .pause-card h2{margin:8px 0 20px;font:900 clamp(20px,4vw,28px) var(--display);color:#f3f8ff}
 #battle .pause-card button{display:block;width:100%;min-height:46px;margin:10px 0;font:800 10px var(--display);letter-spacing:1px}
-#battle .pause-card .danger{color:#ff9bb5;border-color:#c34d6a}\n
+#battle .pause-card .danger{color:#ff9bb5;border-color:#c34d6a}
