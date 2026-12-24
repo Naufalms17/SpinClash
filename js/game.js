@@ -434,18 +434,12 @@ function paintBeyUpper(x,id,color){
  const n=blades.length;
  for(let i=0;i<n;i++){
   const a1=blades[i].ca,a2=blades[(i+1)%n].ca+(i===n-1?Math.PI*2:0),ga=(a1+a2)/2;
-  x.strokeStyle='rgba(88,102,126,.85)';x.lineWidth=1.4;
-  x.beginPath();x.moveTo(...bp(C,ga-.10,17));x.lineTo(...bp(C,ga-.10,25));x.stroke();
-  x.beginPath();x.moveTo(...bp(C,ga+.12,17));x.lineTo(...bp(C,ga+.12,25));x.stroke();
-  x.strokeStyle='rgba(88,102,126,.6)';
-  x.beginPath();x.moveTo(...bp(C,ga-.10,21.5));x.lineTo(...bp(C,ga+.12,21.5));x.stroke();
+  x.strokeStyle='rgba(88,102,126,.75)';x.lineWidth=1.4;
+  x.beginPath();x.moveTo(...bp(C,ga,16));x.lineTo(...bp(C,ga,21));x.stroke();
   const i1=bp(C,ga-.15,25.6),i2=bp(C,ga+.15,25.6),i3=bp(C,ga,21.8);
   x.beginPath();x.moveTo(i1[0],i1[1]);x.lineTo(i2[0],i2[1]);x.lineTo(i3[0],i3[1]);x.closePath();
   x.fillStyle=hexColor(cfg.accent);x.fill();
   x.strokeStyle='rgba(8,14,26,.7)';x.lineWidth=1;x.stroke();
-  x.fillStyle='#5a677d';
-  x.beginPath();x.arc(...bp(C,ga-.30,23.6),1.6,0,6.2832);x.fill();
-  x.beginPath();x.arc(...bp(C,ga+.32,23.6),1.6,0,6.2832);x.fill();
  }
  // big sweeping barbed blades in the top's color
  for(const b of blades){
@@ -471,14 +465,11 @@ function paintBeyUpper(x,id,color){
  x.beginPath();x.arc(C,C,15.5,0,6.2832);x.strokeStyle=rgbaColor(cfg.accent,.4);x.lineWidth=5;x.stroke();
  x.beginPath();x.arc(C,C,13.5,0,6.2832);x.fillStyle='#0e1729';x.fill();
  x.strokeStyle=hexColor(cfg.accent);x.lineWidth=2.5;x.stroke();
- x.strokeStyle=hexColor(cfg.accent);x.lineWidth=2;
- for(let i=0;i<4;i++){const t=i*Math.PI/2+Math.PI/4;x.beginPath();x.arc(C,C,15.8,t-.22,t+.22);x.stroke()}
  x.beginPath();x.arc(C,C,11,0,6.2832);x.fillStyle='#e7eef7';x.fill();
  x.beginPath();x.arc(C,C,9,0,6.2832);x.fillStyle='#0c1e38';x.fill();
  hexPath(x,C,5.8,.26);x.fillStyle=hexColor(cfg.accent);x.fill();
  x.strokeStyle=shadeColor(cfg.accent,.5);x.lineWidth=1;x.stroke();
  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(C-2.4,C-2.4,1.5,0,6.2832);x.fill();
- x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=2;x.beginPath();x.arc(C,C,24,2.4,3.6);x.stroke();
 }
 function paintBeyLower(x,id){
  const C=56,R=32;
@@ -507,7 +498,7 @@ function paintBey(tex,b){
  ctx.fillStyle='#161b27';ctx.beginPath();ctx.moveTo(C-7*s,by-4*s);ctx.lineTo(C+7*s,by-4*s);ctx.lineTo(C+4.5*s,by+9*s);ctx.lineTo(C-4.5*s,by+9*s);ctx.closePath();ctx.fill();
  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.5;ctx.stroke();
  ctx.fillStyle='#9aa5b5';ctx.beginPath();ctx.ellipse(C,by+10.5*s,5*s,3*s,0,0,6.2832);ctx.fill();
- const art=beyArt(b.id,b.color);
+ const art=b._art||(b._art=beyArt(b.id,b.color));
  ctx.save();ctx.translate(C,C+11*s);ctx.scale(s,.68*s);ctx.rotate(b.angle);ctx.drawImage(art.lo,-56,-56);ctx.restore();
  ctx.save();ctx.translate(C,C);ctx.scale(s,.68*s);ctx.rotate(b.angle);ctx.drawImage(art.up,-56,-56);ctx.restore();
  if(b.guard){ctx.lineWidth=3;ctx.strokeStyle='rgba(108,236,255,.85)';ctx.beginPath();ctx.ellipse(C,C,r*1.3,r*.88,0,0,6.2832);ctx.stroke()}
